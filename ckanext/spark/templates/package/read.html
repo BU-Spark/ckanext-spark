@@ -1,65 +1,147 @@
 {% ckan_extends %}
 
-{# Atlas ProjectView header: mono eyebrow (topics = Atlas disciplines, dot in the first
-   topic's hue via search.css [data-topic]), display-font title, client block, lede. #}
-{% block package_description %}
-  {% set topics = pkg.groups or [] %}
-  <p class="sp-eyebrow"{% if topics %} data-topic="{{ topics[0].name }}"{% endif %}>
-    <span class="sp-dot" aria-hidden="true"></span>
-    <span>
-      {%- for g in topics -%}
-        {%- if not loop.first %} &middot; {% endif -%}
-        <a href="{{ h.url_for('group.read', id=g.name) }}">{{ g.display_name or g.title or g.name }}</a>
-      {%- else -%}
-        {{ _('Dataset') }}
-      {%- endfor -%}
-    </span>
-  </p>
-  <h1 class="sp-title">
-    {% block page_heading %}
-      {{ h.dataset_display_name(pkg) }}
-    {% endblock %}
-  </h1>
-  {% snippet 'snippets/sp_dataset_badges.html', pkg=pkg %}
-  {% if pkg.state.startswith('draft') or pkg.state == 'deleted' %}
-    <p class="sp-flags">
-      {% if pkg.state.startswith('draft') %}<span class="sp-flag">{{ _('Draft') }}</span>{% endif %}
-      {% if pkg.state == 'deleted' %}<span class="sp-flag sp-flag-bad">{{ _('Deleted') }}</span>{% endif %}
-    </p>
-  {% endif %}
-  {% set n_res = pkg.resources | length %}
-  {% set formats = pkg.resources | map(attribute='format') | select | map('upper') | unique | list %}
-  <p class="sp-meta">
-    {%- if pkg.metadata_modified -%}<span>{{ _('Updated') }} {{ h.render_datetime(pkg.metadata_modified) }}</span>{%- endif -%}
-    <span>{{ ungettext('{num} resource', '{num} resources', n_res).format(num=n_res) }}</span>
-    {%- if formats -%}<span>{{ formats | join(' / ') }}</span>{%- endif -%}
-  </p>
-  {% if pkg.organization %}
-    {% set org_name = pkg.organization.title or pkg.organization.name %}
-    {# Atlas ClientBlock: initials tile, mono label, display-font name. #}
-    <a class="sp-org" href="{{ h.url_for(pkg.organization.type ~ '.read', id=pkg.organization.name) }}">
-      <span class="sp-org-tile" aria-hidden="true">{{ org_name.replace('The ', '', 1).split()[:2] | map('first') | join | upper }}</span>
-      <span class="sp-org-text">
-        <span class="sp-org-label">{{ _('Organization') }}</span>
-        <span class="sp-org-name">{{ org_name }}</span>
-      </span>
-    </a>
-  {% endif %}
-  {% block package_notes %}
-    {% if pkg.notes %}
-      <div class="notes embedded-content sp-lede">
-        {{ h.render_markdown(h.get_translated(pkg, 'notes')) }}
+{#
+Topic-directory dataset page (mockup C). Layout: public/css/dataset.css (.sp-ds-wrap).
+  header  - kind marker, title, lede, topic chips | facts (made by / published by, license, ...)
+  hosted  - package/snippets/sp_data_panel.html: downloads, preview, columns, code
+  pointer - "Get it from <site>" panel; the files live with the publisher
+  then    - files and links (hosted without a preview, or editors), additional info (non-seed fields), related
+#}
+{% block wrapper_class %} sp-detail-wrap sp-ds-wrap{% endblock %}
+
+{% block primary_content_inner %}
+  {% set prof = h.spark_dataset_profile(pkg) %}
+  {% set topics = h.spark_dataset_topics(pkg) %}
+  {% set home = topics[0] if topics else none %}
+  {% set can_edit = h.check_access('package_update', {'id': pkg.id}) %}
+  {% set pv = none if prof.external else h.spark_datastore_preview(pkg) %}
+
+  {% block package_description scoped %}
+    <header class="sp-dhead{% if home %} sp-t-{{ home.name }}{% endif %}">
+      <div class="sp-dhead-main">
+        {% snippet 'snippets/sp_dataset_badges.html', pkg=pkg, pending=false %}
+        <h1 class="sp-title">
+          {% block page_heading %}
+            {{ h.dataset_display_name(pkg) }}
+          {% endblock %}
+        </h1>
+        {% if pkg.state.startswith('draft') or pkg.state == 'deleted' %}
+          <p class="sp-flags">
+            {% if pkg.state.startswith('draft') %}<span class="sp-flag">{{ _('Draft') }}</span>{% endif %}
+            {% if pkg.state == 'deleted' %}<span class="sp-flag sp-flag-bad">{{ _('Deleted') }}</span>{% endif %}
+          </p>
+        {% endif %}
+        {% block package_notes %}
+          {% if pkg.notes %}
+            <div class="notes embedded-content sp-lede">
+              {{ h.render_markdown(h.get_translated(pkg, 'notes')) }}
+            </div>
+          {% endif %}
+        {% endblock %}
+        {% if topics %}
+          <div class="sp-chips">
+            {% for t in topics %}<a class="sp-chip sp-t-{{ t.name }}" href="{{ h.url_for('group.read', id=t.name) }}">{{ t.title }}</a>{% endfor %}
+          </div>
+        {% endif %}
+        {% if prof.external and prof.landing %}
+          <div class="sp-dhead-go"><a class="sp-btn sp-btn-accent sp-btn-lg" href="{{ prof.landing }}" rel="noopener">{{ _('Go to the source on {site}').format(site=prof.site) }} <span aria-hidden="true">&#8599;</span></a></div>
+        {% endif %}
       </div>
+
+      <aside class="sp-dhead-side" aria-label="{{ _('About this dataset') }}">
+        {% if prof.external %}
+          <p class="sp-credit"><span>{{ _('Published by') }}</span>{{ prof.publisher }}</p>
+        {% endif %}
+        <dl class="sp-facts">
+          {% if prof.external %}
+            {% if prof.site %}
+              <div><dt>{{ _('Hosted at') }}</dt><dd>{{ prof.site }}{% if prof.host and prof.host != prof.site %}<br><span class="sp-mono">{{ prof.host }}</span>{% endif %}</dd></div>
+            {% endif %}
+          {% else %}
+            <div><dt>{{ _('Made by') }}</dt><dd>
+              {%- if pkg.organization -%}
+                <a href="{{ h.url_for(pkg.organization.type ~ '.read', id=pkg.organization.name) }}">{{ pkg.organization.title or pkg.organization.name }}</a> {{ _('project') }}
+              {%- else -%}{{ _('BU Spark! project') }}{%- endif -%}
+              {%- if prof.repo %}<br><a href="{{ prof.repo }}" rel="noopener">{{ prof.source or prof.repo }}</a>{% endif -%}
+            </dd></div>
+          {% endif %}
+          <div><dt>{{ _('License') }}</dt><dd>
+            {%- if prof.license_url -%}<a href="{{ prof.license_url }}" rel="noopener">{{ prof.license_text }}</a>
+            {%- elif prof.license_text -%}{{ prof.license_text }}
+            {%- else -%}{{ _('Not specified') }}{%- endif -%}
+          </dd></div>
+          {% if prof.pending and not prof.external %}
+            <div><dt>{{ _('Files') }}</dt><dd>{{ _('Moving to Spark storage.') }}{% if prof.repo %} {{ _('Until then, get them from the source repository.') }}{% endif %}</dd></div>
+          {% endif %}
+          {% if prof.external %}
+            <div><dt>{{ _('Listed by') }}</dt><dd>{{ _('Data@Spark, so it can be found by topic') }}</dd></div>
+          {% endif %}
+          {% if pkg.metadata_modified %}
+            <div><dt>{{ _('Updated') }}</dt><dd>{{ h.render_datetime(pkg.metadata_modified) }}</dd></div>
+          {% endif %}
+          {% if prof.tags %}
+            <div><dt>{{ _('Tags') }}</dt><dd>
+              {%- for t in prof.tags -%}<a href="{{ h.url_for(pkg.type ~ '.search', tags=t) }}">{{ t }}</a>{% if not loop.last %}, {% endif %}{%- endfor -%}
+            </dd></div>
+          {% endif %}
+        </dl>
+      </aside>
+    </header>
+
+    {% if prof.external %}
+      <section class="sp-away{% if home %} sp-t-{{ home.name }}{% endif %}" aria-labelledby="sp-away-h">
+        <div>
+          <p class="sp-label">{{ _('This dataset lives elsewhere') }}</p>
+          <h2 id="sp-away-h">{{ _('Get it from {site}').format(site=prof.site) }}</h2>
+          <p>{{ _('Files, field definitions, license and update schedule are maintained by {publisher} on the source page. Data@Spark does not host a copy.').format(publisher=prof.publisher) }}</p>
+          {% if prof.landing %}<p class="sp-away-url">{{ prof.landing }}</p>{% endif %}
+        </div>
+        {% if prof.landing %}
+          <a class="sp-btn sp-btn-accent sp-btn-xl" href="{{ prof.landing }}" rel="noopener">{{ _('Open on {site}').format(site=prof.site) }} <span aria-hidden="true">&#8599;</span></a>
+        {% endif %}
+      </section>
+    {% else %}
+      {% snippet 'package/snippets/sp_data_panel.html', pkg=pkg, prof=prof, pv=pv %}
     {% endif %}
   {% endblock %}
-  {% snippet 'package/snippets/sp_data_panel.html', pkg=pkg %}
+
+  {% block package_resources scoped %}
+    {# Visitors: a pointer's only resource is the source link the panel above offers, and a
+       previewed table already has its downloads there; the list is for everything else. #}
+    {% if can_edit or not (prof.external or pv) %}
+      {% snippet "package/snippets/resources_list.html", pkg=pkg, resources=pkg.resources, can_edit=can_edit %}
+    {% endif %}
+  {% endblock %}
+
+  {# Tags are in the header facts. #}
+  {% block package_tags %}{% endblock %}
+
+  {% block package_additional_info %}
+    {% snippet "package/snippets/additional_info.html", pkg_dict=pkg %}
+  {% endblock %}
+
+  {% block sp_related scoped %}
+    {% set related = h.spark_related_datasets(pkg) %}
+    {% if related %}
+      {% set names = topics | map(attribute='title') | list %}
+      <section class="sp-sec sp-related-sec" aria-labelledby="sp-rel-h">
+        <h2 id="sp-rel-h">{{ _('More in {topics}').format(topics=(names[:-1] | join(', ') ~ ' ' ~ _('and') ~ ' ' ~ names[-1]) if names | length > 1 else names[0]) }}</h2>
+        <ul class="sp-related">
+          {% for r in related %}
+            {% set rp = h.spark_dataset_profile(r.pkg) %}
+            <li class="sp-t-{{ r.topic }}">
+              <a href="{{ h.url_for(r.pkg.type ~ '.read', id=r.pkg.name) }}">
+                {% snippet 'snippets/sp_dataset_badges.html', pkg=r.pkg, pending=false %}
+                <span class="sp-rel-t">{{ h.dataset_display_name(r.pkg) }}</span>
+                <span class="sp-rel-p">{{ rp.credit }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  {% endblock %}
 {% endblock %}
 
-{% block package_tags %}
-  {% if pkg.tags %}
-    <section class="sp-section">
-      <h2 class="sp-label">{{ _('Tags') }}</h2>
-      {% snippet "package/snippets/tags.html", tags=pkg.tags %}
-    </section>
-  {% endif %}
-{% endblock %}
+{# The license is in the header facts. #}
+{% block package_license %}{% endblock %}

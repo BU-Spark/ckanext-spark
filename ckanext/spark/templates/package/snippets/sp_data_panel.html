@@ -1,81 +1,117 @@
 {#
-Data-first block under the dataset header (package/read.html). Styles: public/css/data.css.
-  pointer          -> one "Open on <source> ↗" button, nothing else
-  DataStore table  -> preview (10 rows), columns, dump downloads, copy-paste snippets
-  hosted, no table -> a quiet note; the resource list below does the rest
+Data-first block under a HOSTED dataset's header (package/read.html; pointers get
+the "Get it from" panel there instead). Styles: public/css/data.css.
+  DataStore table -> downloads, preview with column types, columns, pandas/curl
+  no table        -> source link + a quiet note; the files list below does the rest
 h.spark_datastore_preview runs datastore_search as the current user and returns
 None on any error, so a failure renders the note, never a broken table.
 
-pkg - The package dict.
+pkg  - The package dict.
+prof - h.spark_dataset_profile(pkg), if the caller already has it.
+pv   - h.spark_datastore_preview(pkg), if the caller already has it (None counts).
 #}
-{% set origin = h.spark_dataset_origin(pkg) %}
-{% if origin.external %}
-  {% set first = pkg.resources[0] if pkg.resources else none %}
-  {% if first and first.url and h.is_url(first.url) %}
-    <div class="sp-data-cta">
-      <a class="sp-btn sp-btn-accent" href="{{ first.url }}" target="_blank" rel="noopener">{{ _('Open on') }} {{ origin.source or _('source') }} <span aria-hidden="true">&#8599;</span></a>
-    </div>
-  {% endif %}
-{% else %}
-  {% set pv = h.spark_datastore_preview(pkg) %}
-  {% if pv %}
-    {% set rid = pv.resource.id %}
-    {% set dump = h.url_for('datastore.dump', resource_id=rid, qualified=True) %}
-    <section class="sp-section sp-data" aria-labelledby="sp-data-h">
-      <h2 class="sp-label" id="sp-data-h">
-        {{ _('Preview') }} &middot; {{ h.resource_display_name(pv.resource) }}
-        {%- if pv.total is not none %} &middot; {{ ungettext('first {n} of {total} row', 'first {n} of {total} rows', pv.total).format(n=pv.records|length, total=pv.total) }}{% endif %}
-      </h2>
-      <div class="sp-table-wrap" tabindex="0" role="region" aria-labelledby="sp-data-h">
-        <table class="sp-table">
-          <thead><tr>{% for f in pv.fields %}<th scope="col">{{ f.id }}</th>{% endfor %}</tr></thead>
-          <tbody>
-            {% for r in pv.records %}
-              <tr>{% for f in pv.fields %}{% set v = r[f.id] %}<td{% if f.type in ('int', 'int4', 'int8', 'numeric', 'float8') %} class="is-num"{% endif %}>{{ '' if v is none else v }}</td>{% endfor %}</tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+{% set prof = prof or h.spark_dataset_profile(pkg) %}
+{% set pv = pv if pv is defined else h.spark_datastore_preview(pkg) %}
+{% set source_btn %}
+  {% if prof.repo %}<a class="sp-btn sp-btn-ghost sp-btn-lg" href="{{ prof.repo }}" rel="noopener">{{ _('Source on {site}').format(site=prof.site) }} <span aria-hidden="true">&#8599;</span></a>{% endif %}
+{% endset %}
+{% if pv %}
+  {% set rid = pv.resource.id %}
+  {% set dump = h.url_for('datastore.dump', resource_id=rid, qualified=True) %}
+  {% set api = h.url_for('api.action', ver=3, logic_function='datastore_search', qualified=True) %}
+  <div class="sp-dl" role="group" aria-label="{{ _('Download') }}">
+    <a class="sp-btn sp-btn-accent sp-btn-lg" href="{{ dump }}?format=csv"><span aria-hidden="true">&#8595;</span> CSV</a>
+    <a class="sp-btn sp-btn-ghost sp-btn-lg" href="{{ dump }}?format=csv&amp;bom=true"><span aria-hidden="true">&#8595;</span> {{ _('CSV for Excel') }}</a>
+    <a class="sp-btn sp-btn-ghost sp-btn-lg" href="{{ dump }}?format=tsv"><span aria-hidden="true">&#8595;</span> TSV</a>
+    <a class="sp-btn sp-btn-ghost sp-btn-lg" href="{{ dump }}?format=json"><span aria-hidden="true">&#8595;</span> JSON</a>
+    {{ source_btn }}
+  </div>
 
-      <h2 class="sp-label">{{ _('Columns') }}</h2>
+  <section class="sp-sec sp-data" aria-labelledby="sp-pv-h">
+    <h2 id="sp-pv-h">{{ _('Preview') }}
+      {%- if pv.total is not none %} <span class="sp-label">{{ ungettext('first {n} of {total} row', 'first {n} of {total} rows', pv.total).format(n=pv.records|length, total=pv.total) }}</span>{% endif %}
+    </h2>
+    {# ponytail: "SAMPLE" in the resource name is how the seed marks synthetic preview rows; a real flag can replace it when one exists. #}
+    {% if (pv.resource.name or '').upper().startswith('SAMPLE') %}
+      <p class="sp-notice" role="note"><b>{{ _('SAMPLE') }}</b><span>{{ pv.resource.description or _('These rows are synthetic sample data, not real records.') }}</span></p>
+    {% endif %}
+    <div class="sp-table-wrap" tabindex="0" role="region" aria-label="{{ _('Preview of {name}, scrolls sideways').format(name=h.resource_display_name(pv.resource)) }}">
+      <table class="sp-table">
+        <thead><tr>{% for f in pv.fields %}<th scope="col">{{ f.id }}<span>{{ f.type }}</span></th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for r in pv.records %}
+            <tr>{% for f in pv.fields %}{% set v = r[f.id] %}<td{% if f.type in ('int', 'int4', 'int8', 'numeric', 'float8') %} class="is-num"{% endif %}>{{ '' if v is none else v }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="sp-two">
+    <section class="sp-sec" aria-labelledby="sp-cols-h">
+      <h2 id="sp-cols-h">{{ _('Columns') }} <span class="sp-label">{{ pv.fields | length }}</span></h2>
       <ul class="sp-cols">
         {% for f in pv.fields %}<li><code>{{ f.id }}</code><span>{{ f.type }}</span></li>{% endfor %}
       </ul>
+    </section>
 
-      <h2 class="sp-label">{{ _('Download') }}</h2>
-      <div class="sp-dl">
-        <a class="sp-btn sp-btn-accent" href="{{ dump }}?format=csv">CSV</a>
-        <a class="sp-btn sp-btn-ghost" href="{{ dump }}?format=csv&amp;bom=true">{{ _('CSV for Excel') }}</a>
-        <a class="sp-btn sp-btn-ghost" href="{{ dump }}?format=tsv">TSV</a>
-        <a class="sp-btn sp-btn-ghost" href="{{ dump }}?format=json">JSON</a>
-      </div>
-
-      <h2 class="sp-label">{{ _('Use it in code') }}</h2>
-      {% for id, code in [
-          ('sp-code-py-' ~ rid, 'import pandas as pd\ndf = pd.read_csv("' ~ dump ~ '")'),
-          ('sp-code-sh-' ~ rid, 'curl -L -o data.csv "' ~ dump ~ '"')] %}
-        <div class="sp-code">
-          <pre id="{{ id }}"><code>{{ code }}</code></pre>
-          <button type="button" class="sp-btn sp-btn-ghost sp-copy" data-sp-copy="{{ id }}" hidden>{{ _('Copy') }}</button>
+    <section class="sp-sec" aria-labelledby="sp-code-h">
+      <h2 id="sp-code-h">{{ _('Use it in code') }}</h2>
+      {#
+      Without JS both snippets show, one under the other, as plain selectable text.
+      With JS the toggle bar appears and shows one at a time; Copy needs the clipboard API.
+      #}
+      <div class="sp-code">
+        <div class="sp-code-bar" hidden>
+          <button type="button" aria-pressed="true" data-sp-show="sp-code-py-{{ rid }}">pandas</button>
+          <button type="button" aria-pressed="false" data-sp-show="sp-code-sh-{{ rid }}">curl</button>
+          <button type="button" class="sp-copy" hidden>{{ _('Copy') }}</button>
         </div>
-      {% endfor %}
-      {# <div>, not <p>: CKAN underlines .module-content p a:link. No JS or no clipboard API: the buttons stay hidden and the code is plain selectable text. #}
+<pre id="sp-code-py-{{ rid }}" tabindex="0"><code><span class="sp-c"># {{ _('Load the whole table with pandas') }}</span>
+import pandas as pd
+
+df = pd.read_csv("{{ dump }}?format=csv")
+df.head()</code></pre>
+<pre id="sp-code-sh-{{ rid }}" tabindex="0"><code><span class="sp-c"># {{ _('First 5 rows as JSON via the CKAN DataStore API') }}</span>
+curl "{{ api }}?resource_id={{ rid }}&amp;limit=5"
+
+<span class="sp-c"># {{ _('Whole table as CSV') }}</span>
+curl -L -o data.csv "{{ dump }}?format=csv"</code></pre>
+      </div>
       <script>
         (function () {
-          if (!navigator.clipboard) return;
-          document.querySelectorAll('[data-sp-copy]').forEach(function (b) {
-            b.hidden = false;
-            b.addEventListener('click', function () {
-              navigator.clipboard.writeText(document.getElementById(b.dataset.spCopy).textContent).then(function () {
-                b.textContent = '{{ _('Copied') }}';
-                setTimeout(function () { b.textContent = '{{ _('Copy') }}'; }, 1500);
-              });
+          var box = document.currentScript.previousElementSibling;
+          var bar = box.querySelector('.sp-code-bar'), copy = bar.querySelector('.sp-copy');
+          var tabs = bar.querySelectorAll('[data-sp-show]');
+          function show(t) {
+            tabs.forEach(function (b) {
+              b.setAttribute('aria-pressed', b === t ? 'true' : 'false');
+              document.getElementById(b.dataset.spShow).hidden = b !== t;
             });
+          }
+          tabs.forEach(function (b) { b.addEventListener('click', function () { show(b); }); });
+          show(tabs[0]);
+          bar.hidden = false;
+          if (!navigator.clipboard) return;
+          copy.hidden = false;
+          copy.addEventListener('click', function () {
+            navigator.clipboard.writeText(box.querySelector('pre:not([hidden])').textContent).then(function () {
+              copy.textContent = {{ _('Copied') | tojson }};
+              setTimeout(function () { copy.textContent = {{ _('Copy') | tojson }}; }, 1500);
+            }, function () {});
           });
         })();
       </script>
     </section>
-  {% else %}
-    <p class="sp-data-note">{{ _('No live preview for this dataset yet. Its files and links are listed under Data and Resources below.') }}</p>
-  {% endif %}
+  </div>
+{% else %}
+  {% if source_btn | trim %}<div class="sp-dl">{{ source_btn }}</div>{% endif %}
+  <p class="sp-data-note">
+    {%- if prof.pending -%}
+      {{ _('The files for this dataset are still moving to Spark storage, so there is no preview yet.') }}
+      {% if prof.repo %}{{ _('Until then, get them from the source repository.') }}{% endif %}
+    {%- else -%}
+      {{ _('No live preview for this dataset yet. Its files and links are listed below.') }}
+    {%- endif -%}
+  </p>
 {% endif %}
