@@ -35,6 +35,7 @@ item_class     - The class name to use on the list item.
               <span class="sp-flag sp-flag-bad">{{ _('Deleted') }}</span>
             {% endif %}
           </div>
+          {% snippet 'snippets/sp_dataset_badges.html', pkg=package %}
           {% block heading %}
             <h3 class="sp-card-title">{{ title|truncate(80) }}</h3>
           {% endblock %}

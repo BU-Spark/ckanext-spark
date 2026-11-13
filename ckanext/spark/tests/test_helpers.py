@@ -309,3 +309,20 @@ def test_dataset_count_reads_the_topic_query_total(monkeypatch):
 
     assert helpers.dataset_count() == 15
     assert calls[0]["rows"] == 0
+
+
+def _pkg(org="bu-spark", extras=None, resources=None):
+    return {"name": "x", "organization": {"name": org, "title": "Analyze Boston (external)"},
+            "extras": [{"key": k, "value": v} for k, v in (extras or {}).items()],
+            "resources": resources or []}
+
+
+def test_dataset_origin_prefers_kind_then_org():
+    assert helpers.dataset_origin(_pkg(extras={"kind": "hosted"}, org="external-sources"))["external"] is False
+    assert helpers.dataset_origin(_pkg(extras={"kind": "pointer", "source": "US Census Bureau"})) == {
+        "external": True, "source": "Census Bureau"}
+    assert helpers.dataset_origin(_pkg(org="analyze-boston-external"))["source"] == "Analyze Boston"
+    assert helpers.dataset_origin(_pkg(org="external-sources", resources=[
+        {"url": "https://www.mbta.com/developers"}]))["source"] == "mbta.com"
+    assert helpers.dataset_origin(_pkg())["external"] is False
+

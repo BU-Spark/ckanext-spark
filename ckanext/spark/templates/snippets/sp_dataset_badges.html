@@ -1,0 +1,15 @@
+{#
+Where the data lives, as Atlas-style mono pills (Gallery.tsx StatePills).
+Used on dataset cards (snippets/package_item.html) and the dataset header
+(package/read.html). Styles: public/css/data.css.
+
+pkg - A package dict (a search result is enough; h.spark_dataset_origin makes no calls).
+#}
+{% set origin = h.spark_dataset_origin(pkg) %}
+<span class="sp-badges">
+  {%- if origin.external -%}
+    <span class="sp-badge sp-badge-ext" title="{{ _('Listed here, hosted by') }} {{ origin.source or _('an external source') }}">{{ _('External') }}{% if origin.source %} &middot; {{ origin.source }}{% endif %} <span aria-hidden="true">&#8599;</span></span>
+  {%- else -%}
+    <span class="sp-badge sp-badge-spark" title="{{ _('Hosted by BU Spark!') }}">{{ _('Spark') }}</span>
+  {%- endif -%}
+</span>

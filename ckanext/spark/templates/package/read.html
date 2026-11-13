@@ -20,6 +20,7 @@
       {{ h.dataset_display_name(pkg) }}
     {% endblock %}
   </h1>
+  {% snippet 'snippets/sp_dataset_badges.html', pkg=pkg %}
   {% if pkg.private or pkg.state.startswith('draft') or pkg.state == 'deleted' %}
     <p class="sp-flags">
       {% if pkg.private %}<span class="sp-flag">{{ _('Private') }}</span>{% endif %}

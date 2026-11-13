@@ -2,6 +2,7 @@
 
 import logging
 import time
+from urllib.parse import urlparse
 
 from ckan.plugins import toolkit
 
@@ -165,9 +166,56 @@ def topics():
     ]
 
 
+# Orgs that only hold pointers to someone else's data. Fallback for datasets
+# created before the seed tool started writing the `kind` extra.
+EXTERNAL_ORGS = {"analyze-boston-external", "external-sources"}
+
+
+def _extra(pkg, key):
+    for e in pkg.get("extras") or []:
+        if e.get("key") == key:
+            return e.get("value")
+    return None
+
+
+def _short(label):
+    """'Analyze Boston (data.boston.gov)' -> 'Analyze Boston'; 'US Census Bureau' -> 'Census Bureau'."""
+    label = (label or "").split("(")[0].strip()
+    if label.lower().startswith("us "):
+        label = label[3:]
+    return label
+
+
+def dataset_origin(pkg):
+    """{'external': bool, 'source': str} for a dataset dict. No queries.
+
+    `kind` (hosted|pointer, written by the seed tool) wins; otherwise the owning
+    organization decides. `source` is a short label for pointers only: the
+    `source` extra, else the org title, else the first resource's host.
+    """
+    org = pkg.get("organization") or {}
+    kind = _extra(pkg, "kind")
+    if kind in ("hosted", "pointer"):
+        external = kind == "pointer"
+    else:
+        external = org.get("name") in EXTERNAL_ORGS
+    if not external:
+        return {"external": False, "source": ""}
+    source = _short(_extra(pkg, "source"))
+    if not source and org.get("name") != "external-sources":
+        source = _short(org.get("title"))
+    if not source:
+        resources = pkg.get("resources") or []
+        url = resources[0].get("url") if resources else ""
+        source = urlparse(url or "").hostname or ""
+        source = source[4:] if source.startswith("www.") else source
+    return {"external": True, "source": source[:24]}
+
+
 def get_helpers():
     return {
         "spark_all_datasets": all_datasets,
         "spark_topics": topics,
         "spark_dataset_count": dataset_count,
+        "spark_dataset_origin": dataset_origin,
     }

@@ -1,0 +1,30 @@
+/* data.css -- the "this is a data catalog" layer on top of the Atlas redesign:
+   origin/access badges on cards and dataset headers (snippets/sp_dataset_badges.html)
+   and the dataset page's data panel (package/snippets/sp_data_panel.html).
+   Pill shape is Atlas's StatePill (Gallery.tsx): mono 10px caps, 999px radius. */
+
+.sp-badges { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.sp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 7px;
+  border: 1px solid var(--sp-line);
+  border-radius: 999px;
+  font: 600 10px/1.4 var(--sp-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sp-sec);
+  background: var(--sp-bg);
+}
+/* Hosted by Spark: solid. White on --sp-accent-text is 4.89:1. */
+.sp-badge-spark { color: var(--sp-bg); background: var(--sp-accent-text); border-color: var(--sp-accent-text); }
+/* Pointer to someone else's portal: outline. */
+.sp-badge-ext { color: var(--sp-accent-text); border-color: var(--sp-accent); }
+
+.sp-dcard .sp-badges { margin: 0 0 8px; }
+.sp-detail-wrap .sp-badges { margin: -4px 0 16px; }
