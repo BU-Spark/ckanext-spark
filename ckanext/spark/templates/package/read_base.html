@@ -3,6 +3,9 @@
 {# Atlas detail layout hook: dataset.css lays out .sp-detail-wrap as one centred column. #}
 {% block wrapper_class %} sp-detail-wrap{% endblock %}
 
+{# Topics / <topic> / dataset, instead of CKAN's Organizations / <holding org> trail. #}
+{% block breadcrumb_content %}{% snippet 'package/snippets/sp_crumb.html', pkg=pkg %}{% endblock %}
+
 {#
 CKAN's Dataset / Groups tab strip only matters to editors (the dataset's topics
 are already in the eyebrow), so visitors get Atlas's clean detail column.

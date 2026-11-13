@@ -3,6 +3,8 @@
 {# Same Atlas detail layout as the dataset page (see dataset.css .sp-detail-wrap). #}
 {% block wrapper_class %} sp-detail-wrap sp-res-wrap{% endblock %}
 
+{% block breadcrumb_content %}{% snippet 'package/snippets/sp_crumb.html', pkg=pkg, res=res %}{% endblock %}
+
 {#
 CKAN wraps the resource header in role="complementary", which hides the page's
 real heading from landmark navigation; label the section by its h1 instead.
