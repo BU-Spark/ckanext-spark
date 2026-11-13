@@ -8,10 +8,12 @@ counts), not CKAN's paged group list; topics.py is the source of truth for
 which topics exist. Restore groups_list/pagination if topics ever outgrow it.
 #}
 
+{# Top level, so both blocks share one call (logged-in users bypass the cache). #}
+{% set sp_dir = h.spark_topic_directory() %}
+
 {% block subtitle %}{{ _('Topics') }}{% endblock %}
 
 {% block toolbar %}
-  {% set sp_dir = h.spark_topic_directory() %}
   <header class="sp-tp-dirhead sp-tp">
     <p class="sp-tp-label">{{ ungettext('{num} topic', '{num} topics', sp_dir|length).format(num=sp_dir|length) }} &middot; {{ ungettext('{num} dataset', '{num} datasets', h.spark_dataset_count()).format(num=h.spark_dataset_count()) }}</p>
     <h1>{{ _('Browse by topic') }}</h1>
@@ -27,7 +29,7 @@ which topics exist. Restore groups_list/pagination if topics ever outgrow it.
 
 {% block primary_content_inner %}
   <ol class="sp-tp-dir">
-    {% for t in h.spark_topic_directory() %}
+    {% for t in sp_dir %}
       {% set url = h.url_for(group_type ~ '.read', id=t.name) %}
       <li class="sp-t-{{ t.name }}">
         <div>

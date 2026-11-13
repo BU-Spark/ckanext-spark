@@ -135,7 +135,8 @@ a.sp-tp-chip:hover { border-color: var(--t); color: var(--t); }
 }
 .sp-tp-lede { font-size: 18px; color: var(--sp-sec); max-width: 58ch; margin: 0 0 20px; }
 .sp-tp-legend { display: flex; gap: 10px 22px; flex-wrap: wrap; font-size: 14px; color: var(--sp-sec); }
-.sp-tp-legend div { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+/* block, not flex: the description flows inline after the marker and wraps as text */
+.sp-tp-legend div { display: block; }
 
 .sp-tp-dir { list-style: none; margin: 0 0 64px; padding: 0; }
 .sp-tp-dir > li {

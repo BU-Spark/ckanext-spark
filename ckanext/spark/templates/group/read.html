@@ -64,7 +64,8 @@ so it works without JS and keeps search, facets and pagination right.
       </nav>
 
       {# Facet filters arriving by URL (tags, formats...) stay visible and removable. #}
-      {% set sp_other = fields|rejectattr(0, 'equalto', 'extras_kind')|list %}
+      {# The toggle shows hosted/pointer; any other extras_kind (stale link) stays a removable pill. #}
+      {% set sp_other = fields|reject('in', [('extras_kind', 'hosted'), ('extras_kind', 'pointer')])|list %}
       {% if q or sp_other %}
         <p class="sp-tp-status" role="status">
           {{ ungettext('{num} dataset found', '{num} datasets found', page.item_count or 0).format(num=page.item_count or 0) }}
