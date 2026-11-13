@@ -21,8 +21,8 @@ add a direct package_search call to this template.
       <div class="sp-dir-top">
         <section class="sp-dir-hero">
           <p class="sp-dir-label">
-            {{ ungettext('{num} dataset', '{num} datasets', dir.total).format(num=dir.total) }}
-            &middot; {{ ungettext('{num} topic', '{num} topics', topics|length).format(num=topics|length) }}
+            {% if not dir.unavailable %}{{ ungettext('{num} dataset', '{num} datasets', dir.total).format(num=dir.total) }}
+            &middot; {% endif %}{{ ungettext('{num} topic', '{num} topics', topics|length).format(num=topics|length) }}
           </p>
           <h1>{{ _('Find data by what it’s about.') }}</h1>
           <p class="sp-dir-lede">{{ _('Start from a topic, not a department. Each topic brings together data from BU Spark! student projects and public datasets published elsewhere, with credit to whoever made them.') }}</p>
@@ -42,15 +42,24 @@ add a direct package_search call to this template.
           <p class="sp-dir-label" id="sp-dir-idx">{{ _('Index of topics') }}</p>
           <ol>
             {% for t in topics %}
-              <li><a class="sp-t-{{ t.name }}" href="#t-{{ t.name }}">
+              {# Unavailable: no sections below to jump to, so link the topic pages. #}
+              <li><a class="sp-t-{{ t.name }}" href="{{ h.url_for('group.read', id=t.name) if dir.unavailable else '#t-' ~ t.name }}">
                 <b>{{ '%02d' % t.num }}</b><span>{{ t.title }}</span>
-                <em>{{ ungettext('{num} dataset', '{num} datasets', t.count).format(num=t.count) }}</em>
+                {% if not dir.unavailable %}<em>{{ ungettext('{num} dataset', '{num} datasets', t.count).format(num=t.count) }}</em>{% endif %}
               </a></li>
             {% endfor %}
           </ol>
         </nav>
       </div>
 
+      {% if dir.unavailable %}
+        <p class="sp-dir-notice">{{ _('Topics could not be loaded right now.') }}
+          <a href="{{ h.url_for(dataset_type ~ '.search') }}">{{ _('Browse all datasets') }} <span aria-hidden="true">&rarr;</span></a></p>
+      {% else %}
+      {% if not dir.total and h.check_access('package_create') %}
+        <p class="sp-dir-notice">{{ _('No datasets published yet.') }}
+          <a href="{{ h.url_for(dataset_type ~ '.new') }}">{{ _('Add the first dataset') }} <span aria-hidden="true">&rarr;</span></a></p>
+      {% endif %}
       <ol class="sp-dir-list">
         {% for t in topics %}
           {% set topic_url = h.url_for('group.read', id=t.name) %}
@@ -90,6 +99,7 @@ add a direct package_search call to this template.
           </li>
         {% endfor %}
       </ol>
+      {% endif %}
     </div>
   </div>
 {% endblock %}

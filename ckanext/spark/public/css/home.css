@@ -212,6 +212,8 @@ body:has(.sp-dir) { background: #faf8f4; }
 .sp-dir-row .p { grid-column: 1 / -1; font-size: 13.5px; color: var(--dir-ink2); overflow-wrap: anywhere; }
 .sp-dir .sp-dir-more { display: inline-block; margin-top: 14px; font: 600 14px var(--sp-display); color: var(--t); }
 .sp-dir-more:hover { text-decoration: underline; }
+.sp-dir-notice { margin: 0; padding: 28px 0; border-bottom: 1px solid var(--dir-line); color: var(--dir-ink2); }
+.sp-dir .sp-dir-notice a { color: var(--sp-accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .sp-dir-empty { margin: 0; color: var(--dir-ink2); font-size: 14px; border-top: 2px solid var(--t); padding-top: 12px; }
 
 @media (max-width: 900px) {

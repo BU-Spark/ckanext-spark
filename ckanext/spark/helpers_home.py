@@ -4,10 +4,14 @@ Add helpers here and list them in HELPERS; helpers.get_helpers() merges every
 area's HELPERS, so areas never edit the same Python file.
 """
 
+import logging
+
 from ckan.plugins import toolkit
 
 from ckanext.spark import helpers
 from ckanext.spark.topics import SPARK_TOPICS, TOPIC_STYLE
+
+log = logging.getLogger(__name__)
 
 # Datasets previewed under each topic on the homepage.
 PREVIEW = 4
@@ -77,9 +81,22 @@ def _refresh():
         {}, {"rows": ROWS, "sort": "metadata_modified desc"}))
 
 
+def unavailable():
+    """Every topic, no counts, flagged so the page says "could not load", not "empty"."""
+    return {**group_directory({}), "unavailable": True}
+
+
 def directory():
-    """The homepage's whole data: one cached search (anonymous only, see #7)."""
-    return helpers._cached("home_directory", _refresh, group_directory({}))
+    """The homepage's whole data: one cached search (anonymous only, see #7).
+
+    helpers._cached calls logged-in users straight through, so a Solr error
+    would reach them as a 500; catch it here so every visitor gets the page.
+    """
+    try:
+        return helpers._cached("home_directory", _refresh, unavailable())
+    except Exception:
+        log.warning("Homepage directory search failed", exc_info=True)
+        return unavailable()
 
 
 HELPERS = {"spark_home_directory": directory}

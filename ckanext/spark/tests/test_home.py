@@ -115,4 +115,22 @@ def test_failed_search_serves_empty_directory_not_500(monkeypatch):
     monkeypatch.setattr(home.toolkit, "get_action", lambda action: boom)
 
     d = home.directory()
-    assert d["total"] == 0 and len(d["topics"]) == 11
+    assert d["unavailable"] and len(d["topics"]) == 11
+
+
+def test_failed_search_for_logged_in_user_is_not_500(monkeypatch):
+    def boom(context, data_dict):
+        raise RuntimeError("solr down")
+
+    monkeypatch.setattr(helpers, "_is_anonymous", lambda: False)
+    monkeypatch.setattr(home.toolkit, "get_action", lambda action: boom)
+
+    d = home.directory()
+    assert d["unavailable"] and len(d["topics"]) == 11
+    assert "home_directory" not in helpers._cache
+
+
+def test_loaded_directory_is_not_flagged_unavailable(monkeypatch):
+    monkeypatch.setattr(home.toolkit, "get_action", lambda action: lambda c, d: RESULT)
+
+    assert "unavailable" not in home.directory()
