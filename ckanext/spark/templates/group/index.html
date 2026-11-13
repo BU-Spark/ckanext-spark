@@ -1,26 +1,51 @@
 {% ckan_extends %}
 
+{#
+Topic index, mockup C's directory language: the eleven topics numbered in title
+order, each in its wayfinding colour with its scope and Spark/external split.
+ponytail: rendered from the fixed taxonomy (h.spark_topic_directory, cached
+counts), not CKAN's paged group list; topics.py is the source of truth for
+which topics exist. Restore groups_list/pagination if topics ever outgrow it.
+#}
+
 {% block subtitle %}{{ _('Topics') }}{% endblock %}
 
 {% block toolbar %}
-  {% snippet 'snippets/spark_intro.html',
-    eyebrow=_('Browse by topic'),
-    title=_('Topics'),
-    lede=_('Every dataset is filed under one or more of these topics, the same ones Atlas uses for Spark! projects.') %}
+  {% set sp_dir = h.spark_topic_directory() %}
+  <header class="sp-tp-dirhead sp-tp">
+    <p class="sp-tp-label">{{ ungettext('{num} topic', '{num} topics', sp_dir|length).format(num=sp_dir|length) }} &middot; {{ ungettext('{num} dataset', '{num} datasets', h.spark_dataset_count()).format(num=h.spark_dataset_count()) }}</p>
+    <h1>{{ _('Browse by topic') }}</h1>
+    <p class="sp-tp-lede">{{ _('Start from a topic, not a department. Each topic brings together data from BU Spark! student projects and public datasets published elsewhere, with credit to whoever made them.') }}</p>
+    <div class="sp-tp-legend">
+      <div><span class="sp-tp-kind sp-tp-kind-spark"><i aria-hidden="true"></i>{{ _('Spark project') }}</span> {{ _('data from a BU Spark! project, downloadable here') }}</div>
+      <div><span class="sp-tp-kind sp-tp-kind-ext"><i aria-hidden="true"></i>{{ _('External') }}</span> {{ _('listed here, hosted by its publisher') }}</div>
+    </div>
+  </header>
 {% endblock %}
 
-{% block wrapper_class %} sp-page sp-topics-page{% endblock %}
+{% block wrapper_class %} sp-page sp-tp{% endblock %}
 
-{# The eleven topics are fixed in topics.py, so a search box over them is noise:
-   ponytail: count line only; restore CKAN's groups_search_form if topics ever grow past one page. #}
-{# CKAN's hidden <h1>Groups</h1> is outside any block; the intro h1 is the page heading. #}
 {% block primary_content_inner %}
-  {% block groups_search_form %}
-    <p class="sp-count" role="status">{{ ungettext('{num} topic', '{num} topics', page.item_count or 0).format(num=page.item_count or 0) }}</p>
-  {% endblock %}
-  {% block groups_list %}{{ super() }}{% endblock %}
-  {% block page_pagination %}{{ super() }}{% endblock %}
+  <ol class="sp-tp-dir">
+    {% for t in h.spark_topic_directory() %}
+      {% set url = h.url_for(group_type ~ '.read', id=t.name) %}
+      <li class="sp-t-{{ t.name }}">
+        <div>
+          <p class="sp-tp-num">{{ '%02d'|format(t.num) }} / {{ loop.length }}</p>
+          <h2><a href="{{ url }}">{{ t.title }}</a></h2>
+          {% if t.scope %}<p class="sp-tp-dscope">{{ t.scope }}</p>{% endif %}
+        </div>
+        <div class="sp-tp-split">
+          {% if t.count %}
+            <span class="sp-tp-bar" aria-hidden="true"><span class="s" style="width: {{ (100 * t.spark / t.count)|round(1) }}%"></span><span class="e" style="width: {{ (100 * t.external / t.count)|round(1) }}%"></span></span>
+          {% endif %}
+          {{ _('{spark} Spark · {ext} external').format(spark=t.spark, ext=t.external) }}
+        </div>
+        <a class="sp-tp-more" href="{{ url }}">{{ ungettext('{num} dataset', '{num} datasets', t.count).format(num=t.count) }} <span aria-hidden="true">&rarr;</span></a>
+      </li>
+    {% endfor %}
+  </ol>
 {% endblock %}
 
-{# CKAN's "What are groups?" help box: the intro above says it for topics. #}
+{# CKAN's "What are groups?" help box: the header above says it for topics. #}
 {% block secondary %}{% endblock %}
