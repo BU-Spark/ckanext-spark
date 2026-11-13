@@ -33,3 +33,41 @@
 
 .sp-dcard .sp-badges { margin: 0 0 8px; }
 .sp-detail-wrap .sp-badges { margin: -4px 0 16px; }
+
+/* ---- Dataset page data panel ---- */
+.sp-detail-wrap .sp-data-cta { margin: 22px 0 0; }
+.sp-detail-wrap .sp-data-note { margin: 22px 0 0; font-size: 14px; color: var(--sp-faint); }
+.sp-detail-wrap .sp-data { padding-top: 24px; border-top: 1px solid var(--sp-ds-hair); }
+.sp-detail-wrap .sp-data .sp-label { margin-top: 24px; }
+.sp-detail-wrap .sp-data .sp-label:first-child { margin-top: 0; }
+
+.sp-table-wrap { overflow-x: auto; border: 1px solid var(--sp-line); border-radius: var(--sp-radius-sm); }
+.sp-table-wrap:focus-visible { outline: 2px solid var(--sp-accent); outline-offset: 2px; }
+.sp-table { width: 100%; border-collapse: collapse; font: 12.5px/1.4 var(--sp-mono); color: var(--sp-ink); }
+.sp-table th,
+.sp-table td { padding: 6px 10px; border-bottom: 1px solid var(--sp-line-soft); text-align: left; white-space: nowrap; }
+.sp-table th { background: var(--sp-bg-soft); font-weight: 600; color: var(--sp-sec); }
+.sp-table tbody tr:last-child td { border-bottom: 0; }
+.sp-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.sp-cols { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sp-cols li { display: inline-flex; gap: 6px; padding: 2px 8px; border: 1px solid var(--sp-line); border-radius: 4px; font: 12px/1.5 var(--sp-mono); }
+.sp-cols code { padding: 0; background: none; color: var(--sp-ink); font: inherit; font-weight: 600; }
+.sp-cols span { color: var(--sp-faint); }
+
+.sp-dl { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+
+.sp-code { position: relative; margin: 0 0 10px; }
+.sp-code pre {
+  margin: 0;
+  padding: 12px 84px 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--sp-line);
+  border-radius: var(--sp-radius-sm);
+  background: var(--sp-bg-soft);
+  font: 12.5px/1.5 var(--sp-mono);
+  color: var(--sp-ink);
+  white-space: pre;
+}
+.sp-code pre code { padding: 0; background: none; color: inherit; font: inherit; white-space: inherit; }
+.sp-detail-wrap .sp-code .sp-copy { position: absolute; top: 8px; right: 8px; padding: 4px 10px; font-size: 12px; }

@@ -212,10 +212,38 @@ def dataset_origin(pkg):
     return {"external": True, "source": source[:24]}
 
 
+def datastore_preview(pkg):
+    """First DataStore-backed resource of a dataset, with its first 10 rows.
+
+    Dataset page only (never the homepage, see #7). Runs as the current user --
+    no ignore_auth -- so a visitor sees only what datastore_search lets them.
+    Fails closed: any error returns None and the template renders nothing.
+    """
+    try:
+        res = next((r for r in pkg.get("resources") or []
+                    if r.get("datastore_active")), None)
+        if res is None:
+            return None
+        result = toolkit.get_action("datastore_search")(
+            {}, {"resource_id": res["id"], "limit": 10})
+        fields = [f for f in result["fields"] if f["id"] != "_id"]
+        return {
+            "resource": res,
+            "fields": fields,
+            "records": result["records"],
+            "total": result.get("total"),
+        }
+    except Exception:
+        log.warning("DataStore preview failed for %s", pkg.get("name"),
+                    exc_info=True)
+        return None
+
+
 def get_helpers():
     return {
         "spark_all_datasets": all_datasets,
         "spark_topics": topics,
         "spark_dataset_count": dataset_count,
         "spark_dataset_origin": dataset_origin,
+        "spark_datastore_preview": datastore_preview,
     }

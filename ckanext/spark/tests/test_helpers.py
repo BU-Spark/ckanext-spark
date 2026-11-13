@@ -326,3 +326,33 @@ def test_dataset_origin_prefers_kind_then_org():
         {"url": "https://www.mbta.com/developers"}]))["source"] == "mbta.com"
     assert helpers.dataset_origin(_pkg())["external"] is False
 
+
+def test_datastore_preview_returns_none_when_the_action_raises(monkeypatch):
+    def datastore_search(context, data_dict):
+        raise RuntimeError("DataStore down")
+
+    monkeypatch.setattr(helpers.toolkit, "get_action", lambda action: datastore_search)
+    pkg = _pkg(resources=[{"id": "r1", "datastore_active": True}])
+
+    assert helpers.datastore_preview(pkg) is None
+
+
+def test_datastore_preview_skips_datasets_without_a_table(monkeypatch):
+    monkeypatch.setattr(helpers.toolkit, "get_action", lambda action: pytest.fail("no call"))
+    assert helpers.datastore_preview(_pkg(resources=[{"id": "r1"}])) is None
+
+
+def test_datastore_preview_runs_as_the_current_user_and_drops_id(monkeypatch):
+    calls = []
+
+    def datastore_search(context, data_dict):
+        calls.append((context, data_dict))
+        return {"fields": [{"id": "_id", "type": "int"}, {"id": "a", "type": "text"}],
+                "records": [{"_id": 1, "a": "x"}], "total": 1}
+
+    monkeypatch.setattr(helpers.toolkit, "get_action", lambda action: datastore_search)
+    pv = helpers.datastore_preview(_pkg(resources=[{"id": "r1", "datastore_active": True}]))
+
+    assert pv["fields"] == [{"id": "a", "type": "text"}]
+    assert "ignore_auth" not in calls[0][0]
+    assert calls[0][1] == {"resource_id": "r1", "limit": 10}
