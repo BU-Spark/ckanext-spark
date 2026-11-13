@@ -1,0 +1,38 @@
+{#
+One dataset on a topic page (mockup C "entry"): title, Spark/External marker,
+description, who made it, formats and the dataset's other topics.
+
+entry - from h.spark_topic_entries: pkg, publisher, formats, also_in
+#}
+{% set pkg = entry.pkg %}
+{% set pub = entry.publisher %}
+<article class="sp-tp-entry">
+  <h3><a href="{{ h.url_for((pkg.type or 'dataset') ~ '.read', id=pkg.name) }}">{{ h.dataset_display_name(pkg) }}</a></h3>
+  {% if pub.external %}
+    <span class="sp-tp-kind sp-tp-kind-ext"><i aria-hidden="true"></i>{{ _('External') }}</span>
+  {% else %}
+    <span class="sp-tp-kind sp-tp-kind-spark"><i aria-hidden="true"></i>{{ _('Spark project') }}</span>
+  {% endif %}
+  {% if pkg.notes %}
+    <p class="sp-tp-d">{{ h.markdown_extract(pkg.notes, extract_length=240) }}</p>
+  {% endif %}
+  <div class="sp-tp-meta">
+    <span>
+      {%- if pub.external -%}
+        {{ _('Published by {publisher}').format(publisher=pub.name) }}{% if pub.via %} &middot; {{ _('via {site}').format(site=pub.via) }}{% endif %}
+      {%- elif pub.source -%}
+        {{ _('From {source}').format(source=pub.source) }}
+      {%- else -%}
+        BU Spark!
+      {%- endif -%}
+    </span>
+    {% if entry.formats %}<span class="sp-tp-mono">{{ entry.formats|join(' · ') }}</span>{% endif %}
+    {% if pkg.private %}<span class="sp-tp-mono">{{ _('Restricted') }}</span>{% endif %}
+    {% if entry.also_in %}
+      <span>{{ _('Also in:') }}</span>
+      {% for name, title in entry.also_in %}
+        <a class="sp-tp-chip sp-t-{{ name }}" href="{{ h.url_for('group.read', id=name) }}">{{ title }}</a>
+      {% endfor %}
+    {% endif %}
+  </div>
+</article>
