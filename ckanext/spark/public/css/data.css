@@ -31,7 +31,8 @@
 .sp-lock { flex-shrink: 0; }
 .sp-badge-pending { color: var(--sp-faint); border-style: dashed; border-color: var(--sp-field); }
 
-.sp-dcard .sp-badges { margin: 0 0 8px; }
+.sp-dcard .sp-badges { gap: 4px; margin: 0 0 8px; }
+.sp-dcard .sp-badge { letter-spacing: 0.03em; padding: 1px 6px; }
 .sp-detail-wrap .sp-badges { margin: -4px 0 16px; }
 
 /* ---- Dataset page data panel ---- */
@@ -67,7 +68,8 @@
   background: var(--sp-bg-soft);
   font: 12.5px/1.5 var(--sp-mono);
   color: var(--sp-ink);
-  white-space: pre;
+  white-space: pre-wrap;   /* wrap the long dump URL rather than scroll it under the Copy button */
+  overflow-wrap: anywhere;
 }
 .sp-code pre code { padding: 0; background: none; color: inherit; font: inherit; white-space: inherit; }
 .sp-detail-wrap .sp-code .sp-copy { position: absolute; top: 8px; right: 8px; padding: 4px 10px; font-size: 12px; }

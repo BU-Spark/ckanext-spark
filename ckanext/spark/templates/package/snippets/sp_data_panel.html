@@ -12,9 +12,9 @@ pkg - The package dict.
 {% if origin.external %}
   {% set first = pkg.resources[0] if pkg.resources else none %}
   {% if first and first.url and h.is_url(first.url) %}
-    <p class="sp-data-cta">
+    <div class="sp-data-cta">
       <a class="sp-btn sp-btn-accent" href="{{ first.url }}" target="_blank" rel="noopener">{{ _('Open on') }} {{ origin.source or _('source') }} <span aria-hidden="true">&#8599;</span></a>
-    </p>
+    </div>
   {% endif %}
 {% else %}
   {% set pv = h.spark_datastore_preview(pkg) %}
@@ -43,12 +43,12 @@ pkg - The package dict.
       </ul>
 
       <h2 class="sp-label">{{ _('Download') }}</h2>
-      <p class="sp-dl">
+      <div class="sp-dl">
         <a class="sp-btn sp-btn-accent" href="{{ dump }}?format=csv">CSV</a>
         <a class="sp-btn sp-btn-ghost" href="{{ dump }}?format=csv&amp;bom=true">{{ _('CSV for Excel') }}</a>
         <a class="sp-btn sp-btn-ghost" href="{{ dump }}?format=tsv">TSV</a>
         <a class="sp-btn sp-btn-ghost" href="{{ dump }}?format=json">JSON</a>
-      </p>
+      </div>
 
       <h2 class="sp-label">{{ _('Use it in code') }}</h2>
       {% for id, code in [
@@ -59,7 +59,7 @@ pkg - The package dict.
           <button type="button" class="sp-btn sp-btn-ghost sp-copy" data-sp-copy="{{ id }}" hidden>{{ _('Copy') }}</button>
         </div>
       {% endfor %}
-      {# No JS or no clipboard API: the buttons stay hidden and the code is plain selectable text. #}
+      {# <div>, not <p>: CKAN underlines .module-content p a:link. No JS or no clipboard API: the buttons stay hidden and the code is plain selectable text. #}
       <script>
         (function () {
           if (!navigator.clipboard) return;
