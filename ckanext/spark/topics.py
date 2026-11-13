@@ -37,3 +37,22 @@ SPARK_TOPICS = [
 # name -> title, for turning a search facet (which reports group names) back
 # into something displayable.
 TITLES = dict(SPARK_TOPICS)
+
+# Quiet wayfinding colour and a one-line scope per topic (Data@Spark "topic
+# directory" design). Every colour is >= 4.9:1 on the paper background, so it is
+# safe for text. Teal stays reserved for brand and actions. Keyed by group name,
+# so retitling a topic never breaks its colour. Atlas doesn't use these, so they
+# are deliberately kept out of SPARK_TOPICS (which must stay identical to Atlas).
+TOPIC_STYLE = {
+    "housing-urban-development": ("#9a4a14", "Property, permits, transit and neighbourhoods."),
+    "government-politics-public-policy": ("#5b4a9e", "Legislation, elections, census and city services."),
+    "criminal-justice-public-safety": ("#a3372a", "Policing, courts, incidents and public-records requests."),
+    "education-learning": ("#2f5ea8", "Schools, universities and research output."),
+    "immigration-community-social-services": ("#6e5d1a", "Communities, demographics and social services."),
+    "business-economy-work": ("#7a5a12", "Payrolls, permits, jobs and the local economy."),
+    "health-medicine-wellbeing": ("#a8325e", "Public health, disparities and wellbeing."),
+    "environment-sustainability": ("#3d7a2a", "Climate, mobility and sustainability."),
+    "law-civil-rights": ("#4b5563", "Civil rights, violations and legal records."),
+    "media-technology-communication": ("#1f6a8a", "Media, open-data quality and technology."),
+    "arts-culture-humanities": ("#8a3b6f", "Archives, historical records, culture and the humanities."),
+}

@@ -23,3 +23,17 @@
   --sp-col: 1340px;           /* max content width (Atlas .wrap) */
   --sp-gutter: 40px;          /* Atlas side padding; 16px at <=600px, set in shell.css */
 }
+
+/* Topic wayfinding colours (TOPIC_STYLE in topics.py; keep in sync).
+   Put class="sp-t-<group-name>" on any element and use var(--t) inside it. */
+.sp-t-housing-urban-development { --t: #9a4a14; }
+.sp-t-government-politics-public-policy { --t: #5b4a9e; }
+.sp-t-criminal-justice-public-safety { --t: #a3372a; }
+.sp-t-education-learning { --t: #2f5ea8; }
+.sp-t-immigration-community-social-services { --t: #6e5d1a; }
+.sp-t-business-economy-work { --t: #7a5a12; }
+.sp-t-health-medicine-wellbeing { --t: #a8325e; }
+.sp-t-environment-sustainability { --t: #3d7a2a; }
+.sp-t-law-civil-rights { --t: #4b5563; }
+.sp-t-media-technology-communication { --t: #1f6a8a; }
+.sp-t-arts-culture-humanities { --t: #8a3b6f; }

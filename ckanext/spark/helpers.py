@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 
 from ckan.plugins import toolkit
 
-from ckanext.spark.topics import SPARK_TOPICS
+from ckanext.spark.topics import SPARK_TOPICS, TOPIC_STYLE
 
 log = logging.getLogger(__name__)
 
@@ -239,11 +239,24 @@ def datastore_preview(pkg):
         return None
 
 
+def topic_style(name):
+    """(colour, scope) for a topic group name, or (None, "") if unknown."""
+    return TOPIC_STYLE.get(name, (None, ""))
+
+
 def get_helpers():
-    return {
+    from ckanext.spark import helpers_dataset, helpers_home, helpers_search, helpers_topic
+
+    merged = {
+        "spark_topic_style": topic_style,
         "spark_all_datasets": all_datasets,
         "spark_topics": topics,
         "spark_dataset_count": dataset_count,
         "spark_dataset_origin": dataset_origin,
         "spark_datastore_preview": datastore_preview,
     }
+    for area in (helpers_home, helpers_topic, helpers_dataset, helpers_search):
+        clash = set(merged) & set(area.HELPERS)
+        assert not clash, f"helper name clash: {clash}"
+        merged.update(area.HELPERS)
+    return merged
