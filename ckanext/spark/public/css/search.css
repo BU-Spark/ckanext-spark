@@ -357,14 +357,20 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
 .sp-row-t a:focus-visible { outline: 3px solid var(--sp-accent); outline-offset: 2px; border-radius: 2px; }
 .sp-row-d {
   grid-column: 1 / -1;
-  max-width: 80ch;
+  max-width: 72ch;
   margin: 0;
   font-size: 15px;
   line-height: 1.5;
   color: var(--sps-ink2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+/* ponytail: stopgap until the home area drops its card grid (home.css
+   .sp-home .sp-grid). Its 230px columns and `li { display:flex; padding:0;
+   border:0 }` crush rows to one letter per line. Delete once home ships. */
+.sp-home .sp-grid:has(> .sp-row) { display: block; }
+.sp-home .sp-grid > li.sp-row {
+  display: grid;
+  padding: 18px 0 18px 20px;
+  border-top: 1px solid var(--sps-line);
 }
 .sp-row-meta {
   grid-column: 1 / -1;
@@ -604,14 +610,8 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   .sp-controls { gap: 12px; margin: 14px 0 18px; }
   .sp-seg a { padding: 8px 11px; font-size: 13.5px; }
   .sp-row { padding-left: 16px; gap: 6px 12px; }
+  .sp-home .sp-grid > li.sp-row { padding-left: 16px; }
   .sp-row-t { font-size: 18px; }
-  /* Two lines on a phone: one is only a few words at 390px. */
-  .sp-row-d {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
 }
 
 @keyframes sp-fade { from { opacity: 0; } to { opacity: 1; } }

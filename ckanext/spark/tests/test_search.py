@@ -129,3 +129,40 @@ def test_search_page_kind_tabs_and_pill(app):
     # Filters render after the results (right column), not before them.
     assert html.index('class="primary') < html.index('class="secondary')
     assert "Analyze Boston (external)" not in html
+
+
+@pytest.mark.usefixtures("with_plugins")
+def test_facet_side_lists(app):
+    # Rendered from fixed facets: the test Solr returns no rows for this site.
+    from ckan.plugins.toolkit import render_snippet
+
+    def facet(names):
+        return {"title": "", "items": [
+            {"name": n, "display_name": n, "count": 20 - i} for i, n in enumerate(names)]}
+
+    topics = ["topic-%d" % i for i in range(11)]
+    tags = ["pointer", "boston", "storage-pending", "analyze-boston", "transit"]
+    facets = {"groups": facet(topics), "tags": facet(tags)}
+    with app.flask_app.test_request_context("/dataset/"):
+        t = render_snippet("snippets/facet_list.html",
+                           {"name": "groups", "title": "Topics", "search_facets": facets})
+        g = render_snippet("snippets/facet_list.html",
+                           {"name": "tags", "title": "Tags", "search_facets": facets})
+    # C's "All topics": all 11, never behind a more-link.
+    assert t.count('class="sp-fo') == 11 and "sp-fg-more" not in t
+    # Pipeline tags are not filters a student can use.
+    assert "tags=boston" in g and "tags=transit" in g
+    for tag in ("pointer", "storage-pending", "analyze-boston"):
+        assert "tags=%s" % tag not in g
+
+
+def test_home_card_grid_rows_have_the_stopgap():
+    # home/index.html still puts package_item.html rows (li.sp-row) in its card
+    # grid; until home drops that grid, search.css must stack them. Static check
+    # because the test Solr has no rows, so GET / renders an empty grid.
+    import os
+    root = os.path.dirname(hs.__file__)
+    home = open(os.path.join(root, "templates/home/index.html")).read()
+    if "sp-grid" in home and "snippets/package_item.html" in home:
+        css = open(os.path.join(root, "public/css/search.css")).read()
+        assert ".sp-home .sp-grid:has(> .sp-row) { display: block; }" in css

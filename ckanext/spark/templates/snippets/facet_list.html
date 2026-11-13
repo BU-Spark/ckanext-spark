@@ -7,9 +7,12 @@ snippets/facet_list.html. Also rendered by group/snippets/spark_filters.html.
 #}
 {#- Top level, not inside a block: Jinja blocks don't see each other's sets. #}
 {% set title = h.spark_facet_title(name, title) %}
+{#- Topics are C's "All topics" list: always all 11 (limit=0 = no limit), no
+    more/less link. Pipeline tags mean nothing to students; drop them. #}
+{% set hidden_tags = ['pointer', 'storage-pending', 'analyze-boston'] %}
 {% block facet_list %}
   {% set hide_empty = hide_empty or false %}
-  {% with items = items or h.get_facet_items_dict(name, search_facets) %}
+  {% with items = items or h.get_facet_items_dict(name, search_facets, limit=0 if name == 'groups' else None)|rejectattr('name', 'in', hidden_tags if name == 'tags' else [])|list %}
     {% if items or not hide_empty %}
       {% block facet_list_item %}
         <section class="sp-fg{{ ' sp-fg-topics' if name == 'groups' }}">
@@ -22,7 +25,7 @@ snippets/facet_list.html. Also rendered by group/snippets/spark_filters.html.
             </div>
           {% endblock %}
           {% block facet_list_items %}
-            {% with items = items or h.get_facet_items_dict(name, search_facets) %}
+            {% with items = items or h.get_facet_items_dict(name, search_facets, limit=0 if name == 'groups' else None)|rejectattr('name', 'in', hidden_tags if name == 'tags' else [])|list %}
               {% if items %}
                 <nav aria-label="{{ title }}">
                   <ul class="sp-fg-rows">
@@ -39,7 +42,8 @@ snippets/facet_list.html. Also rendered by group/snippets/spark_filters.html.
                     {% endfor %}
                   </ul>
                 </nav>
-                {% if h.get_param_int('_%s_limit' % name) %}
+                {% if name == 'groups' %}
+                {% elif h.get_param_int('_%s_limit' % name) %}
                   {% if h.has_more_facets(name, search_facets) %}
                     <a class="sp-fg-more" href="{{ h.remove_url_param('_%s_limit' % name, replace=0, extras=extras, alternative_url=alternative_url) }}">{{ _('Show More {facet_type}').format(facet_type=title) }}</a>
                   {% endif %}
