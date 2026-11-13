@@ -8,9 +8,10 @@ None on any error, so a failure renders the note, never a broken table.
 
 pkg  - The package dict.
 prof - h.spark_dataset_profile(pkg), if the caller already has it.
+pv   - h.spark_datastore_preview(pkg), if the caller already has it (None counts).
 #}
 {% set prof = prof or h.spark_dataset_profile(pkg) %}
-{% set pv = h.spark_datastore_preview(pkg) %}
+{% set pv = pv if pv is defined else h.spark_datastore_preview(pkg) %}
 {% set source_btn %}
   {% if prof.repo %}<a class="sp-btn sp-btn-ghost sp-btn-lg" href="{{ prof.repo }}" rel="noopener">{{ _('Source on {site}').format(site=prof.site) }} <span aria-hidden="true">&#8599;</span></a>{% endif %}
 {% endset %}

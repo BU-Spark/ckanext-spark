@@ -133,7 +133,10 @@ def related_datasets(pkg, limit=6):
     fq = 'groups:(%s) -id:"%s"' % (" OR ".join('"%s"' % n for n in names), pkg["id"])
     try:
         found = toolkit.get_action("package_search")(
-            {}, {"fq": fq, "rows": limit * 2, "sort": "metadata_modified desc"})["results"]
+            # ponytail: one page of 100 covers the whole topic (catalog is ~28 datasets), so
+            # interleaving sees every Spark result; past 100 per topic, run two searches
+            # (fq extras_kind:hosted / -extras_kind:hosted, rows=limit each).
+            {}, {"fq": fq, "rows": 100, "sort": "metadata_modified desc"})["results"]
     except Exception:
         log.warning("Related datasets failed for %s", pkg.get("name"), exc_info=True)
         return []

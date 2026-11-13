@@ -129,6 +129,20 @@ def test_related_datasets_one_search_interleaved(monkeypatch):
                                          "government-politics-public-policy"]
 
 
+def test_related_datasets_reach_spark_results_sorted_after_many_externals(monkeypatch):
+    # Live order on /dataset/311-service-requests: 12 newer pointers, then the hosted ones.
+    found = ([_pkg("pointer", "Bluebikes", name="e%d" % i, groups=["housing-urban-development"])
+              for i in range(12)]
+             + [_pkg("hosted", name="s%d" % i, groups=["housing-urban-development"]) for i in range(5)])
+
+    def package_search(context, data_dict):
+        return {"results": found[:data_dict["rows"]]}
+
+    monkeypatch.setattr(hd.toolkit, "get_action", lambda name: package_search)
+    out = [r["pkg"]["name"] for r in hd.related_datasets(ANALYZE_BOSTON, limit=6)]
+    assert out == ["s0", "e0", "s1", "e1", "s2", "e2"]
+
+
 def test_related_datasets_fail_closed(monkeypatch):
     def boom(context, data_dict):
         raise RuntimeError("solr down")

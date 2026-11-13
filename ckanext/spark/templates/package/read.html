@@ -5,7 +5,7 @@ Topic-directory dataset page (mockup C). Layout: public/css/dataset.css (.sp-ds-
   header  - kind marker, title, lede, topic chips | facts (made by / published by, license, ...)
   hosted  - package/snippets/sp_data_panel.html: downloads, preview, columns, code
   pointer - "Get it from <site>" panel; the files live with the publisher
-  then    - files and links (hosted, or editors), additional info (non-seed fields), related
+  then    - files and links (hosted without a preview, or editors), additional info (non-seed fields), related
 #}
 {% block wrapper_class %} sp-detail-wrap sp-ds-wrap{% endblock %}
 
@@ -14,6 +14,7 @@ Topic-directory dataset page (mockup C). Layout: public/css/dataset.css (.sp-ds-
   {% set topics = h.spark_dataset_topics(pkg) %}
   {% set home = topics[0] if topics else none %}
   {% set can_edit = h.check_access('package_update', {'id': pkg.id}) %}
+  {% set pv = none if prof.external else h.spark_datastore_preview(pkg) %}
 
   {% block package_description scoped %}
     <header class="sp-dhead{% if home %} sp-t-{{ home.name }}{% endif %}">
@@ -100,13 +101,14 @@ Topic-directory dataset page (mockup C). Layout: public/css/dataset.css (.sp-ds-
         {% endif %}
       </section>
     {% else %}
-      {% snippet 'package/snippets/sp_data_panel.html', pkg=pkg, prof=prof %}
+      {% snippet 'package/snippets/sp_data_panel.html', pkg=pkg, prof=prof, pv=pv %}
     {% endif %}
   {% endblock %}
 
   {% block package_resources scoped %}
-    {# A pointer's only resource is the source link the panel above already offers. #}
-    {% if not prof.external or can_edit %}
+    {# Visitors: a pointer's only resource is the source link the panel above offers, and a
+       previewed table already has its downloads there; the list is for everything else. #}
+    {% if can_edit or not (prof.external or pv) %}
       {% snippet "package/snippets/resources_list.html", pkg=pkg, resources=pkg.resources, can_edit=can_edit %}
     {% endif %}
   {% endblock %}

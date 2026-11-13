@@ -586,9 +586,10 @@ body:has(.sp-ds-wrap) { background: #faf8f4; }
   --ds-rule2: #ebe7df;
 }
 
-.row.wrapper.sp-detail-wrap.sp-ds-wrap { max-width: none; padding: 0 0 64px; }
+/* Mockup C's .wrap: 1240px less 2x32px padding = 1176px of content, centred inside the shell. */
+.row.wrapper.sp-detail-wrap.sp-ds-wrap { max-width: 1176px; padding: 0 0 64px; }
 #content:has(> .sp-ds-wrap) > .toolbar,
-#content:has(> .sp-ds-wrap) > .flash-messages { max-width: none; }
+#content:has(> .sp-ds-wrap) > .flash-messages { max-width: 1176px; }
 #content:has(> .sp-ds-wrap) > .toolbar { padding-top: 22px; margin-bottom: 18px; }
 
 /* Breadcrumb (dataset + resource pages): underlined mono trail, the topic in its colour. */
