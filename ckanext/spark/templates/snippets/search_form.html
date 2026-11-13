@@ -1,32 +1,35 @@
 {% ckan_extends %}
 
 {#
-Atlas controls row: one search field (glyph inside, no visible button) and the
-sort select beside it. Enter submits; the button stays for keyboard and screen
-reader users and appears when focused. CKAN's select-switch module submits the
+Mockup C search: a bordered field with a solid Search button, then a row with
+the caller's optional `kind_filter` markup (dataset search passes the Spark /
+External tabs) and the sort select. CKAN's select-switch module submits the
 form when the sort changes; the Go button covers no-JS.
 #}
 {% block search_input %}
-  <div class="sp-controls">
-    <div class="sp-search">
-      <span class="sp-search-icon" aria-hidden="true">&#8981;</span>
-      <input aria-label="{{ placeholder }}" id="field-giant-search" type="search" name="q"
-             value="{{ query }}" autocomplete="off" placeholder="{{ placeholder }}">
-      <button class="sp-search-btn visually-hidden-focusable" type="submit" value="search">{{ _('Search') }}</button>
-    </div>
-    {% if sorting %}
-      <div class="sp-sort control-order-by">
-        <select id="field-order-by" name="sort" class="sp-sortsel" aria-label="{{ _('Order by') }}">
-          {% for label, value in sorting %}
-            {% if label and value %}
-              <option value="{{ value }}"{% if sorting_selected == value %} selected="selected"{% endif %}>{{ label }}</option>
-            {% endif %}
-          {% endfor %}
-        </select>
-        <button class="sp-sort-go js-hide" type="submit">{{ _('Go') }}</button>
-      </div>
-    {% endif %}
+  <div class="sp-search">
+    <input aria-label="{{ placeholder }}" id="field-giant-search" type="search" name="q"
+           value="{{ query }}" autocomplete="off" placeholder="{{ placeholder }}">
+    <button class="sp-search-btn" type="submit" value="search">{{ _('Search') }}</button>
   </div>
+  {% if kind_filter or sorting %}
+    <div class="sp-controls">
+      {{ kind_filter or '' }}
+      {% if sorting %}
+        <div class="sp-sort control-order-by">
+          <label for="field-order-by">{{ _('Sort') }}</label>
+          <select id="field-order-by" name="sort" class="sp-sortsel">
+            {% for label, value in sorting %}
+              {% if label and value %}
+                <option value="{{ value }}"{% if sorting_selected == value %} selected="selected"{% endif %}>{{ label }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+          <button class="sp-sort-go js-hide" type="submit">{{ _('Go') }}</button>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
 {% endblock %}
 
 {# Rendered inside the controls row above. #}
@@ -63,13 +66,11 @@ href-less <a>, so it is reachable by keyboard.
       {% for field in facets.fields %}
         {% set search_facets_items = facets.search.get(field)['items'] if facets.search and field in facets.search else [] %}
         {% for value in facets.fields[field] %}
-          <a class="sp-chip on" href="{{ facets.remove_field(field, value) }}">
-            <span class="visually-hidden">{{ _('Remove filter') }} {{ facets.titles.get(field) }}:</span>
-            {%- if facets.translated_fields and (field,value) in facets.translated_fields -%}
-              {{ facets.translated_fields[(field,value)] }}
-            {%- else -%}
-              {{ h.list_dict_filter(search_facets_items, 'name', 'display_name', value) }}
-            {%- endif %}
+          {%- set default_label = facets.translated_fields[(field,value)] if facets.translated_fields and (field,value) in facets.translated_fields else h.list_dict_filter(search_facets_items, 'name', 'display_name', value) %}
+          <a class="sp-chip on{{ ' sp-chip-topic sp-t-' ~ value if field == 'groups' }}" href="{{ facets.remove_field(field, value) }}">
+            <span class="visually-hidden">{{ _('Remove filter') }}</span>
+            <span class="sp-chip-k">{{ h.spark_facet_title(field, facets.titles.get(field)) }}:</span>
+            {{ h.spark_facet_label(field, value, default_label) }}
             <span class="sp-chip-x" aria-hidden="true">&times;</span>
           </a>
         {% endfor %}

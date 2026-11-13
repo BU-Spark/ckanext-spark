@@ -1,14 +1,21 @@
 {#
-A search facet as an Atlas filter group: mono label, checkbox-style rows with
-the count right-aligned. Rows stay links (CKAN facets are GET links), so this
-works without JS. Arguments are CKAN's; see core snippets/facet_list.html.
+A search facet as one of mockup C's side lists: mono uppercase heading over a
+2px rule, then rows of name + mono count. Topic rows (the `groups` facet) carry
+their wayfinding colour (tokens.css .sp-t-<name>). Rows stay links (CKAN facets
+are GET links), so this works without JS. Arguments are CKAN's; see core
+snippets/facet_list.html. Also rendered by group/snippets/spark_filters.html.
 #}
+{#- Top level, not inside a block: Jinja blocks don't see each other's sets. #}
+{% set title = h.spark_facet_title(name, title) %}
+{#- Topics are C's "All topics" list: always all 11 (limit=0 = no limit), no
+    more/less link. Pipeline tags mean nothing to students; drop them. #}
+{% set hidden_tags = ['pointer', 'storage-pending', 'analyze-boston'] %}
 {% block facet_list %}
   {% set hide_empty = hide_empty or false %}
-  {% with items = items or h.get_facet_items_dict(name, search_facets) %}
+  {% with items = items or h.get_facet_items_dict(name, search_facets, limit=0 if name == 'groups' else None)|rejectattr('name', 'in', hidden_tags if name == 'tags' else [])|list %}
     {% if items or not hide_empty %}
       {% block facet_list_item %}
-        <section class="sp-fg">
+        <section class="sp-fg{{ ' sp-fg-topics' if name == 'groups' }}">
           {% block facet_list_heading %}
             <div class="sp-fg-head">
               <h3 class="sp-fg-t">{{ title }}</h3>
@@ -18,25 +25,25 @@ works without JS. Arguments are CKAN's; see core snippets/facet_list.html.
             </div>
           {% endblock %}
           {% block facet_list_items %}
-            {% with items = items or h.get_facet_items_dict(name, search_facets) %}
+            {% with items = items or h.get_facet_items_dict(name, search_facets, limit=0 if name == 'groups' else None)|rejectattr('name', 'in', hidden_tags if name == 'tags' else [])|list %}
               {% if items %}
                 <nav aria-label="{{ title }}">
                   <ul class="sp-fg-rows">
                     {% for item in items %}
                       {% set href = h.remove_url_param(name, item.name, extras=extras, alternative_url=alternative_url) if item.active else h.add_url_param(new_params={name: item.name}, extras=extras, alternative_url=alternative_url) %}
-                      {% set label = label_function(item) if label_function else item.display_name %}
+                      {% set label = label_function(item) if label_function else h.spark_facet_label(name, item.name, item.display_name) %}
                       {% set count = count_label(item['count']) if count_label else ('%d' % item['count']) %}
                       <li>
-                        <a class="sp-fo{{ ' is-active' if item.active }}" href="{{ href }}"{% if item.active %} aria-current="true"{% endif %}>
-                          <span class="sp-fbox" aria-hidden="true"></span>
+                        <a class="sp-fo{{ ' is-active' if item.active }}{{ ' sp-t-' ~ item.name if name == 'groups' }}" href="{{ href }}"{% if item.active %} aria-current="true"{% endif %}>
                           <span class="sp-fl">{{ label }}{% if item.active %}<span class="visually-hidden"> ({{ _('selected; select to remove') }})</span>{% endif %}</span>
-                          <span class="sp-fc">{{ count }}</span>
+                          <span class="sp-fc">{% if item.active %}<span aria-hidden="true">&times;</span>{% else %}{{ count }}{% endif %}</span>
                         </a>
                       </li>
                     {% endfor %}
                   </ul>
                 </nav>
-                {% if h.get_param_int('_%s_limit' % name) %}
+                {% if name == 'groups' %}
+                {% elif h.get_param_int('_%s_limit' % name) %}
                   {% if h.has_more_facets(name, search_facets) %}
                     <a class="sp-fg-more" href="{{ h.remove_url_param('_%s_limit' % name, replace=0, extras=extras, alternative_url=alternative_url) }}">{{ _('Show More {facet_type}').format(facet_type=title) }}</a>
                   {% endif %}

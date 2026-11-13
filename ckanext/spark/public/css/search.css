@@ -1,20 +1,461 @@
 /* search.css -- see tokens.css. Owned by the search area of the redesign.
-   Ports the Atlas gallery body (spark-portfolio/atlas: components/Gallery.tsx
-   inline styles + app/globals.css .spark-*). Values are Atlas's unless noted.
-   Covers: /dataset layout (.sp-results), the filters column (facet_list.html),
-   the controls row and result count (search_form.html, also used on topic and
-   organization pages), dataset cards (package_item.html, used everywhere a
+   Mockup C ("Topic Directory") for the dense "All datasets" view: C's topic
+   header, search box and segmented control, .entry rows and .side lists.
+   Covers: /dataset (.sp-dsearch), the filters column (facet_list.html, also
+   on topic and organization pages), the search form (search_form.html, also
+   on organization pages), dataset rows (package_item.html, everywhere a
    package_list renders) and CKAN's pager. */
 
-/* Local tokens: Atlas greys with no tokens.css equivalent. */
+/* Local tokens: mockup C greys with no tokens.css equivalent yet. */
 :root {
-  --sps-ink-2: #3a3f44;   /* Atlas body-dark: sort select, card footer */
-  --sps-box: #cdcdcd;     /* Atlas facet checkbox border */
+  --sps-ink2: #4a5058;    /* C --ink2: 7.6:1 on paper */
+  --sps-line: #dcd8cf;    /* C --line */
+  --sps-line2: #ebe7df;   /* C --line2 */
+  --sps-paper: #faf8f4;   /* C --paper */
 }
 
-/* Topic colours. Atlas codes each discipline as oklch at fixed lightness and
-   chroma with only the hue varied (lib/colors.ts); the 11 CKAN topics get the
-   same treatment, hues 33deg apart. Any element with data-topic can use --c. */
+/* ponytail: scoped stand-in until tokens.css/shell.css carry C's paper
+   background site-wide (requested from the integrator). */
+body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
+
+/* ── Header: C .crumb + .thead, with ink instead of a topic colour ── */
+.sp-ds-crumb { margin: 0; padding: 22px 0 0; font: 400 13px var(--sp-mono); color: var(--sps-ink2); }
+.sp-ds-crumb a { color: var(--sps-ink2); text-decoration: underline; }
+.sp-ds-crumb a:hover { color: var(--sp-ink); }
+.sp-ds-thead { border-left: 8px solid var(--sp-ink); padding: 6px 0 6px 24px; margin: 20px 0 32px; }
+.sp-ds-label {
+  margin: 0;
+  font: 500 12px/1.3 var(--sp-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sps-ink2);
+}
+.sp-ds-thead h1 {
+  margin: 6px 0 16px;
+  font: 700 clamp(36px, 6vw, 68px)/1 var(--sp-display);
+  letter-spacing: -0.025em;
+}
+.sp-ds-sum { margin: 0; max-width: 46ch; font-size: 20px; line-height: 1.45; }
+
+/* ── Body grid. Organization pages put the filters (.secondary) first, on the
+   left; /dataset renders them after the results, on the right (C .tlayout). ── */
+.wrapper.sp-results {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+  margin: 0;
+  padding: 0 0 64px;
+}
+.wrapper.sp-dsearch { grid-template-columns: minmax(0, 1fr) 280px; }
+.wrapper.sp-results > .secondary,
+.wrapper.sp-results > .primary {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  float: none;
+  min-width: 0;
+}
+/* The 4px inline padding keeps focus rings unclipped by the scroll box. */
+.wrapper.sp-results > .secondary {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 0 4px;
+  margin: 0 -4px;
+  scrollbar-gutter: stable;
+}
+
+/* ── Filters: C .side sections ── */
+.sp-filters-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.sp-filters-t { margin: 0; font: 600 22px/1.2 var(--sp-display); color: var(--sp-ink); }
+.sp-filters-acts { display: flex; align-items: center; gap: 16px; }
+.sp-filters-act {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font: 500 13px var(--sp-mono);
+  color: var(--sp-accent-text);
+  text-decoration: underline;
+}
+.sp-filters-act:hover { color: var(--sp-accent-deep); }
+.sp-sheet-grab, .sp-sheet-only { display: none; }
+
+.sp-fg { border-top: 2px solid var(--sp-ink); padding: 14px 0 28px; }
+.sp-fg-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.sp-fg-t {
+  margin: 0;
+  font: 500 12px/1.3 var(--sp-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sps-ink2);
+}
+.sp-fg-clear,
+.sp-fg-more {
+  font: 500 12.5px var(--sp-mono);
+  color: var(--sp-accent-text);
+  text-decoration: underline;
+}
+.sp-fg-clear:hover,
+.sp-fg-more:hover { color: var(--sp-accent-deep); }
+.sp-fg-more { display: inline-block; margin-top: 10px; }
+.sp-fg-rows { margin: 0; padding: 0; list-style: none; }
+.sp-fo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--sps-line2);
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--sp-ink);
+  text-decoration: none;
+}
+.sp-fo:hover { color: var(--t, var(--sp-ink)); text-decoration: none; }
+.sp-fo:hover .sp-fl { text-decoration: underline; text-underline-offset: 3px; }
+.sp-fo:focus-visible { outline: 3px solid var(--sp-accent); outline-offset: 2px; border-radius: 2px; }
+.sp-fl { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sp-fc { flex: none; font: 400 13px var(--sp-mono); color: var(--sps-ink2); }
+/* Topic rows: a short bar in the topic's wayfinding colour (tokens.css --t). */
+.sp-fg-topics .sp-fl { display: flex; gap: 10px; align-items: baseline; }
+.sp-fg-topics .sp-fl::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 0.95em;
+  border-radius: 1px;
+  background: var(--t, var(--sps-line));
+  transform: translateY(2px);
+}
+/* Selected: tinted row, bold label in the topic colour (ink elsewhere). */
+.sp-fo.is-active {
+  padding-left: 6px;
+  padding-right: 6px;
+  border-bottom-color: transparent;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--t, var(--sp-ink)) 9%, #fff);
+  color: var(--t, var(--sp-ink));
+  font-weight: 600;
+}
+.sp-fo.is-active .sp-fc { font-size: 16px; line-height: 1; color: inherit; }
+.sp-fg-empty { margin: 6px 0 0; font-size: 13px; color: var(--sps-ink2); }
+
+/* ── Search form: C .search, then the tabs + sort row ── */
+.search-form {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sp-search {
+  display: flex;
+  max-width: 680px;
+  border: 2px solid var(--sp-ink);
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+.sp-search:focus-within { box-shadow: 0 0 0 3px var(--sp-accent-wash), 0 0 0 5px var(--sp-accent); }
+.sp-search input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 13px 16px;
+  border: 0;
+  background: none;
+  font: 400 17px/1.4 var(--sp-body);
+  color: var(--sp-ink);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.sp-search input:focus { outline: none; } /* ring is on .sp-search */
+.sp-search input::placeholder { color: #6b6f75; }
+.sp-search-btn {
+  flex: none;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 0;
+  background: var(--sp-ink);
+  font: 600 15px var(--sp-display);
+  color: #fff;
+  cursor: pointer;
+}
+.sp-search-btn:hover { background: var(--sp-accent-text); }
+.sp-search-btn:focus-visible { outline: 3px solid var(--sp-accent); outline-offset: -5px; }
+
+.sp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 18px 0 22px;
+}
+/* C .seg, as links: All / Spark projects / External */
+.sp-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1.5px solid var(--sp-ink);
+  border-radius: 5px;
+  overflow: hidden;
+  background: #fff;
+}
+.sp-seg a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  font: 500 14px/1.3 var(--sp-body);
+  color: var(--sp-ink);
+  text-decoration: none;
+}
+.sp-seg a + a { border-left: 1.5px solid var(--sp-ink); }
+.sp-seg a:hover { background: var(--sps-paper); color: var(--sp-ink); text-decoration: underline; }
+.sp-seg a[aria-current] { background: var(--sp-ink); color: #fff; text-decoration: none; }
+.sp-seg a:focus-visible { outline: 3px solid var(--sp-accent); outline-offset: -3px; border-radius: 0; }
+.sp-seg-n { font: 400 12.5px var(--sp-mono); opacity: 0.85; }
+.sp-seg a[aria-current] .sp-kind-ext { border-color: #fff; }
+
+.sp-sort { display: flex; align-items: center; gap: 10px; margin: 0 0 0 auto; }
+.sp-sort label {
+  margin: 0;
+  font: 500 12px var(--sp-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sps-ink2);
+}
+.sp-sortsel {
+  padding: 8px 12px;
+  border: 1.5px solid var(--sp-ink);
+  border-radius: 5px;
+  background-color: #fff;
+  font: 500 14px/1.3 var(--sp-body);
+  color: var(--sp-ink);
+  cursor: pointer;
+}
+.sp-sortsel:focus-visible { outline: 3px solid var(--sp-accent); outline-offset: 2px; }
+.sp-sort-go {
+  padding: 8px 12px;
+  border: 1.5px solid var(--sp-ink);
+  border-radius: 5px;
+  background: #fff;
+  font: 500 13px var(--sp-mono);
+}
+
+/* Result count: C's group heading. Order only inside the search form (the
+   pills sit above it); the count carries no focusable content. */
+.search-form > .sp-count { order: 2; }
+.sp-count {
+  margin: 0 0 10px;
+  font: 600 20px/1.3 var(--sp-display);
+  color: var(--sp-ink);
+}
+.sp-reset { margin-left: 10px; font-size: 13px; }
+
+/* Active-filter pills: C .chip, in the topic's colour for topics. */
+.search-form > .sp-chiprail { order: 1; }
+.sp-chiprail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -6px 0 18px;
+}
+.sp-chiprail:not(:has(.on)) { display: none; }
+.sp-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--t, var(--sp-ink)) 25%, #fff);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--t, var(--sp-ink)) 7%, #fff);
+  font: 500 12.5px/1.25 var(--sp-mono);
+  color: var(--t, var(--sp-ink));
+  text-decoration: none;
+  cursor: pointer;
+}
+.sp-chip:hover { border-color: var(--t, var(--sp-ink)); color: var(--t, var(--sp-ink)); text-decoration: none; }
+.sp-chip-k { font-weight: 400; color: var(--sps-ink2); }
+.sp-chip-x { font-size: 15px; line-height: 1; }
+.sp-chip:focus-visible { outline: 3px solid var(--sp-accent); outline-offset: 2px; }
+.sp-chip-filter {
+  display: none;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1.5px solid var(--sp-ink);
+  border-radius: 5px;
+  background: #fff;
+  font: 500 14px var(--sp-body);
+  color: var(--sp-ink);
+}
+
+/* CKAN's "Please try another search." under an empty result. */
+.search-form ~ .extra { margin: 0; padding: 48px 0; font-size: 15px; color: var(--sps-ink2); }
+
+/* Add-dataset button for editors. */
+.sp-primary-action { display: flex; justify-content: flex-end; margin: 0 0 16px; }
+.sp-primary-action .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border: 1.5px solid var(--sp-accent-text);
+  border-radius: 5px;
+  font: 600 15px var(--sp-display);
+  color: #fff;
+  background: var(--sp-accent-text);
+}
+.sp-primary-action .btn:hover { background: var(--sp-accent-deep); color: #fff; }
+
+/* ── Dataset rows: C .entry, with a topic-colour rule on the left ── */
+.dataset-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--sps-line);
+}
+.sp-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 18px 0 18px 20px;
+  border-top: 1px solid var(--sps-line);
+}
+.sp-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20px;
+  bottom: 20px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--t, var(--sps-line));
+}
+.sp-row-t { margin: 0; font: 600 19px/1.25 var(--sp-display); letter-spacing: -0.005em; overflow-wrap: anywhere; }
+.sp-row-t a { color: var(--sp-ink); text-decoration: none; }
+.sp-row-t a:hover { color: var(--t, var(--sp-ink)); text-decoration: underline; text-underline-offset: 3px; }
+.sp-row-t a:focus-visible { outline: 3px solid var(--sp-accent); outline-offset: 2px; border-radius: 2px; }
+.sp-row-d {
+  grid-column: 1 / -1;
+  max-width: 72ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--sps-ink2);
+}
+/* ponytail: stopgap until the home area drops its card grid (home.css
+   .sp-home .sp-grid). Its 230px columns and `li { display:flex; padding:0;
+   border:0 }` crush rows to one letter per line. Delete once home ships. */
+.sp-home .sp-grid:has(> .sp-row) { display: block; }
+.sp-home .sp-grid > li.sp-row {
+  display: grid;
+  padding: 18px 0 18px 20px;
+  border-top: 1px solid var(--sps-line);
+}
+.sp-row-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  font-size: 13px;
+  color: var(--sps-ink2);
+}
+.sp-row-topic { font: 500 12px var(--sp-mono); color: var(--t, var(--sps-ink2)); }
+.sp-row-fmt { font: 500 12px var(--sp-mono); letter-spacing: 0.02em; color: var(--sp-ink); }
+
+/* Spark vs external marker (C .kind): filled teal dot vs hollow ring. */
+.sp-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+  font: 500 11.5px/1.2 var(--sp-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sp-kind i, i.sp-kind-spark, i.sp-kind-ext { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.sp-kind-spark { color: var(--sp-accent-text); }
+.sp-kind-spark i, i.sp-kind-spark { background: var(--sp-accent); }
+.sp-kind-ext { color: var(--sps-ink2); }
+.sp-kind-ext i, i.sp-kind-ext { border: 1.5px solid var(--sps-ink2); }
+
+/* State pills (draft/restricted amber, deleted red). Also used by the dataset
+   header (package/read.html). */
+.sp-flag {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border: 1px solid #f3e2b3;
+  border-radius: 999px;
+  background: #fdf3dd;
+  font: 600 10px/1.5 var(--sp-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7a5400;
+}
+.sp-flag-bad { border-color: #f1c6c2; background: #fbeceb; color: #b3261e; }
+
+/* ── Pager (ckan/lib/pagination.py: .pagination-wrapper > ul.pagination) ── */
+.pagination-wrapper { margin-top: 32px; }
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pagination .page-item > a,
+.pagination .page-item > span,
+.pagination li > a {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1.5px solid var(--sp-ink);
+  border-radius: 5px !important;
+  background: #fff;
+  font: 500 14px var(--sp-mono);
+  color: var(--sp-ink);
+  text-decoration: none;
+  box-shadow: none;
+}
+.pagination li > a:hover { background: var(--sp-ink); border-color: var(--sp-ink); color: #fff; }
+.pagination .page-item:not(:first-child) > .page-link { margin-left: 0; } /* Bootstrap -1px */
+/* (0,3,1): beats Bootstrap's .page-item.active .page-link (0,3,0). */
+.pagination .page-item.active > .page-link,
+.pagination .page-item.active > span { background: var(--sp-ink); border-color: var(--sp-ink); color: #fff; }
+.pagination .disabled > a { color: var(--sps-ink2); border-color: var(--sps-line); pointer-events: none; }
+.pagination .page-item:not(.active) > .page-link:focus { box-shadow: none; }
+.pagination li > a:focus-visible { outline: 3px solid var(--sp-accent); outline-offset: 2px; box-shadow: none; }
+
+/* ── Legacy Atlas card pieces, still used outside this area: organization
+   cards (organization_item.html), topic tiles (group_item.html) and the
+   dataset header (package/read.html). Remove once those pages stop using them. ── */
 [data-topic] { --c: oklch(0.62 0.03 260); }
 [data-topic="health-medicine-wellbeing"] { --c: oklch(0.64 0.15 25); }
 [data-topic="immigration-community-social-services"] { --c: oklch(0.66 0.14 58); }
@@ -27,288 +468,6 @@
 [data-topic="law-civil-rights"] { --c: oklch(0.60 0.15 289); }
 [data-topic="arts-culture-humanities"] { --c: oklch(0.60 0.16 322); }
 [data-topic="criminal-justice-public-safety"] { --c: oklch(0.62 0.15 355); }
-
-/* ── Body: Atlas .spark-body (248px sidebar + results) on CKAN's .row.wrapper ── */
-.wrapper.sp-results {
-  display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
-  gap: 44px;
-  align-items: start;
-  margin: 0;
-  padding: 10px 0 110px;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: none;
-}
-.wrapper.sp-results::before { display: none; }
-.wrapper.sp-results > .secondary,
-.wrapper.sp-results > .primary {
-  width: auto;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  float: none;
-  min-width: 0;
-}
-/* Atlas .spark-sidebar; the 4px inline padding keeps focus rings unclipped. */
-.wrapper.sp-results > .secondary {
-  position: sticky;
-  top: 16px;
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-  padding: 0 14px 0 4px;
-  margin-left: -4px;
-  scrollbar-gutter: stable;
-}
-
-/* ── Filters column ── */
-.sp-filters-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-.sp-filters-t {
-  margin: 0;
-  font: 700 16px/1.2 var(--sp-display);
-  color: var(--sp-ink);
-}
-.sp-filters-acts { display: flex; align-items: center; gap: 16px; }
-.sp-filters-act {
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  font: 400 12.5px var(--sp-mono);
-  color: var(--sp-accent-text);
-  text-decoration: none;
-}
-.sp-filters-act:hover { color: var(--sp-accent-deep); text-decoration: underline; }
-.sp-sheet-grab, .sp-sheet-only { display: none; }
-
-/* Facet group (Atlas FacetGroup) */
-.sp-fg { margin-bottom: 26px; }
-.sp-fg-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.sp-fg-t {
-  margin: 0;
-  font: 400 10.5px/1.3 var(--sp-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--sp-faint);
-}
-.sp-fg-clear,
-.sp-fg-more {
-  font: 400 11.5px var(--sp-mono);
-  color: var(--sp-accent-text);
-  text-decoration: none;
-}
-.sp-fg-clear:hover,
-.sp-fg-more:hover { color: var(--sp-accent-deep); text-decoration: underline; }
-.sp-fg-more { display: inline-block; margin-top: 12px; }
-.sp-fg-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sp-fo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  line-height: 1.35;
-  color: var(--sp-sec);
-  text-decoration: none;
-}
-.sp-fo:hover { color: var(--sp-ink); text-decoration: none; }
-.sp-fo.is-active { color: var(--sp-ink); }
-.sp-fbox {
-  width: 17px;
-  height: 17px;
-  border-radius: 3px;
-  flex-shrink: 0;
-  border: 1px solid var(--sps-box);
-  background: #fff;
-  display: grid;
-  place-items: center;
-}
-.sp-fo:hover .sp-fbox { border-color: var(--sp-accent); }
-.sp-fo.is-active .sp-fbox { background: var(--sp-accent); border-color: var(--sp-accent); }
-.sp-fo.is-active .sp-fbox::after { content: "\2713"; color: #fff; font-size: 12px; line-height: 1; }
-/* Atlas: .facet-option:focus-within .facet-box -- the ring goes on the box. */
-.sp-fo:focus-visible { outline: none; }
-.sp-fo:focus-visible .sp-fbox { outline: 2px solid var(--sp-accent); outline-offset: 2px; }
-.sp-fl { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.sp-fc { font: 400 11.5px var(--sp-mono); color: var(--sp-faint); }
-.sp-fg-empty { margin: 0; font-size: 13px; color: var(--sp-faint); }
-
-/* ── Controls row (search + sort), Atlas .spark-controls ── */
-.search-form {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.sp-controls {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-bottom: 24px;
-}
-.sp-search { position: relative; flex: 1; min-width: 220px; }
-.sp-search-icon {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #aaa;
-  font-size: 15px;
-  line-height: 1;
-  pointer-events: none;
-}
-.sp-search input {
-  width: 100%;
-  margin: 0;
-  padding: 12px 14px 12px 38px;
-  border: 1px solid var(--sp-field);
-  border-radius: 6px;
-  font: 400 14.5px/1.4 var(--sp-body);
-  color: var(--sp-ink);
-  background: #fff;
-  -webkit-appearance: none;
-  appearance: none;
-  outline: none;
-}
-.sp-search input::placeholder { color: var(--sp-faint); } /* Atlas #8a8a8a fails AA */
-.sp-search input:focus { border-color: var(--sp-accent); outline: 2px solid var(--sp-accent); outline-offset: 1px; }
-/* Visible only on keyboard focus (Bootstrap .visually-hidden-focusable). */
-.sp-search-btn:focus {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 7px 12px;
-  border: 0;
-  border-radius: 4px;
-  font: 600 13px var(--sp-display);
-  color: #fff;
-  background: var(--sp-ink);
-}
-.sp-sort { display: flex; gap: 8px; margin: 0; }
-.sp-sortsel {
-  padding: 12px 14px;
-  border: 1px solid var(--sp-field);
-  border-radius: 6px;
-  font: 400 14px/1.4 var(--sp-body);
-  color: var(--sps-ink-2);
-  background-color: #fff;
-  cursor: pointer;
-}
-.sp-sortsel:focus-visible { outline: 2px solid var(--sp-accent); outline-offset: 2px; }
-.sp-sort-go {
-  padding: 0 14px;
-  border: 1px solid var(--sp-field);
-  border-radius: 6px;
-  background: #fff;
-  font: 400 13px var(--sp-mono);
-}
-
-/* Result count, Atlas mono line under the controls. Order only inside the
-   search form: home and topic index reuse .sp-count in their own rows. */
-.search-form > .sp-count { order: 2; }
-.sp-count {
-  margin: 0 0 18px;
-  font: 400 12px var(--sp-mono);
-  color: var(--sp-faint);
-}
-
-/* Active-filter pills and the phone Filters chip (Atlas .spark-chip). */
-.search-form > .sp-chiprail { order: 1; }
-.sp-chiprail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: -10px 0 16px;
-}
-.sp-chiprail:not(:has(.on)) { display: none; }
-.sp-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  padding: 7px 13px;
-  border: 1px solid #dcdcdc;
-  border-radius: 20px;
-  background: #fff;
-  font: 400 12px/1 var(--sp-mono);
-  letter-spacing: 0.02em;
-  color: var(--sp-sec);
-  white-space: nowrap;
-  text-decoration: none;
-  cursor: pointer;
-}
-.sp-chip.on { background: var(--sp-ink); border-color: var(--sp-ink); color: #fff; }
-.sp-chip.on:hover { background: #000; color: #fff; text-decoration: none; }
-.sp-chip-x { font-size: 14px; opacity: 0.75; }
-.sp-chip-filter {
-  display: none;
-  border-color: var(--sp-accent);
-  color: var(--sp-accent-text);
-  font-weight: 600;
-}
-.sp-chip:focus-visible { outline: 2px solid var(--sp-accent); outline-offset: 2px; }
-
-/* CKAN's "Please try another search." under an empty result (Atlas empty state). */
-.search-form ~ .extra {
-  margin: 0;
-  padding: 80px 0;
-  text-align: center;
-  font-size: 15px;
-  color: var(--sp-faint);
-}
-
-/* Add-dataset button for editors. */
-.sp-primary-action { display: flex; justify-content: flex-end; margin: 0 0 16px; }
-.sp-primary-action .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 18px;
-  border: 0;
-  border-radius: 4px;
-  font: 600 14px var(--sp-display);
-  color: #fff;
-  background: var(--sp-ink);
-}
-.sp-primary-action .btn:hover { background: #000; color: #fff; }
-
-/* ── Dataset grid + card (Atlas .spark-grid / .spark-card-a) ── */
-.dataset-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 18px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.dataset-list > li {
-  display: flex;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
 .sp-card {
   display: flex;
   flex-direction: column;
@@ -329,8 +488,6 @@
   text-decoration: none;
 }
 .sp-card:focus-visible { outline: 2px solid var(--sp-accent); outline-offset: 2px; }
-
-/* Striped placeholder thumb (Atlas lib/shared.tsx Thumb, no-image branch). */
 .sp-thumb {
   --a: 90deg;
   position: relative;
@@ -345,9 +502,6 @@
     color-mix(in oklab, var(--c) 16%, #fff) 0 14px,
     color-mix(in oklab, var(--c) 7%, #fff) 14px 28px);
 }
-.dataset-list > li:nth-child(4n+2) .sp-thumb { --a: 120deg; }
-.dataset-list > li:nth-child(4n+3) .sp-thumb { --a: 150deg; }
-.dataset-list > li:nth-child(4n) .sp-thumb { --a: 180deg; }
 .sp-thumb::before {
   content: "";
   position: absolute;
@@ -369,34 +523,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sp-feat {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--sp-accent);
-  font: 600 10px/1.5 var(--sp-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #08110f;
-}
-
-.sp-dcard .sp-card-body,
-.dataset-list .sp-card-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 14px 15px 16px;
-}
-.sp-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 9px;
-}
-.sp-dcard .sp-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--c); }
+.sp-meta { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; }
 .sp-meta-t {
   flex: 1;
   min-width: 0;
@@ -408,29 +535,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Atlas StatePills (amber = draft/private, red = deleted). */
-.sp-flag {
-  flex-shrink: 0;
-  padding: 1px 7px;
-  border: 1px solid #f3e2b3;
-  border-radius: 999px;
-  background: #fdf3dd;
-  font: 600 10px/1.5 var(--sp-mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #8a5f00;
-}
-.sp-flag-bad { border-color: #f1c6c2; background: #fbeceb; color: #b3261e; }
-.sp-dcard .sp-card-title,
-.dataset-list .sp-card-title {
-  margin: 0 0 8px;
-  font: 700 17.5px/1.2 var(--sp-display);
-  letter-spacing: -0.01em;
-  color: var(--sp-ink);
-  overflow-wrap: anywhere;
-}
-/* No flex:1 here: a stretched clamp box shows part of a 4th line. The
-   footer's margin-top:auto takes the slack instead. */
 .sp-excerpt {
   margin: 0 0 14px;
   font-size: 13.5px;
@@ -441,66 +545,15 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.sp-card-foot {
-  margin-top: auto;
-  padding-top: 13px;
-  border-top: 1px solid var(--sp-line-soft);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--sps-ink-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
-/* ── Pager (ckan/lib/pagination.py: .pagination-wrapper > ul.pagination) ── */
-.pagination-wrapper { margin-top: 36px; }
-.pagination {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pagination .page-item > a,
-.pagination .page-item > span,
-.pagination li > a {
-  display: grid;
-  place-items: center;
-  min-width: 38px;
-  height: 38px;
-  margin: 0;
-  padding: 0 10px;
-  border: 1px solid var(--sp-field);
-  border-radius: 6px !important;
-  background: #fff;
-  font: 400 12.5px var(--sp-mono);
-  color: var(--sps-ink-2);
-  text-decoration: none;
-  box-shadow: none;
-}
-.pagination li > a:hover { border-color: var(--sp-ink); color: var(--sp-ink); background: #fff; }
-.pagination .page-item:not(:first-child) > .page-link { margin-left: 0; } /* Bootstrap -1px */
-/* (0,3,1): beats Bootstrap's .page-item.active .page-link (0,3,0). */
-.pagination .page-item.active > .page-link,
-.pagination .page-item.active > span { background: var(--sp-ink); border-color: var(--sp-ink); color: #fff; }
-.pagination .disabled > a { color: var(--sp-faint); border-color: var(--sp-line); pointer-events: none; }
-.pagination .page-item:not(.active) > .page-link:focus { background: #fff; color: var(--sp-ink); box-shadow: none; }
-.pagination li > a:focus-visible { outline: 2px solid var(--sp-accent); outline-offset: 2px; box-shadow: none; }
-
-/* ── <=900px: one column; filters become Atlas's bottom sheet ──
+/* ── <=900px: one column; filters become a bottom sheet ──
    CKAN main.js toggles body.filters-modal from .show-filters / .hide-filters.
-   Without JS (no html.js) the filters simply stack above the results.
-   ponytail: Atlas uses an inline collapsible at 601-900px and the sheet only
-   below 600; one sheet for both keeps it to CKAN's existing toggle. */
+   Without JS (no html.js) the filters simply stack under the results. */
 @media (max-width: 900px) {
-  .wrapper.sp-results {
-    display: grid;
+  .wrapper.sp-results,
+  .wrapper.sp-dsearch {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
-    padding-top: 4px;
   }
   .wrapper.sp-results > .secondary {
     position: static;
@@ -508,8 +561,7 @@
     overflow: visible;
     padding: 0;
     margin: 0;
-    order: 0;
-    z-index: auto; /* CKAN's z-index:1 would make the grid item a stacking context under the cards */
+    z-index: auto; /* CKAN's z-index:1 would make the grid item a stacking context */
   }
   .js .wrapper.sp-results { gap: 0; } /* the aside is empty: its filters are the fixed sheet */
   .js .main .wrapper.sp-results .filters {
@@ -519,7 +571,7 @@
     z-index: 1000;
     padding: 0;
     overflow: hidden;
-    background: rgba(0, 0, 0, 0.45);
+    background: rgba(22, 25, 28, 0.5);
     animation: sp-fade 0.18s ease;
   }
   .js body.filters-modal .main .wrapper.sp-results .filters { display: block; }
@@ -530,9 +582,9 @@
     bottom: 0;
     max-height: 82vh;
     overflow-y: auto;
-    padding: 12px 18px 22px;
-    border-radius: 20px 20px 0 0;
-    background: #fff;
+    padding: 12px 16px 22px;
+    border-radius: 12px 12px 0 0;
+    background: var(--sps-paper);
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
     animation: sp-sheet-up 0.24s ease;
   }
@@ -541,27 +593,25 @@
     width: 38px;
     height: 4px;
     border-radius: 3px;
-    background: #d8d8d8;
+    background: var(--sps-line);
     margin: 2px auto 12px;
   }
   .js .sp-sheet-only { display: inline-block; }
   /* CKAN pins .hide-filters absolutely at 60% opacity inside the modal. */
   .js body.filters-modal .wrapper.sp-results .filters .hide-filters { position: static; opacity: 1; }
-  .js .sp-filters-head { margin-bottom: 16px; }
-  .js .sp-filters-t { font-size: 18px; }
-  .js .sp-filters-act { font-size: 13px; }
   .js .sp-chiprail { display: flex; }
   .js .sp-chip-filter { display: inline-flex; }
-  .sp-chiprail { margin-top: -10px; }
+  .sp-ds-thead { margin: 16px 0 24px; padding-left: 18px; border-left-width: 6px; }
+  .sp-ds-sum { font-size: 17px; }
 }
 
 @media (max-width: 600px) {
-  .wrapper.sp-results { padding-bottom: 64px; }
-  .sp-controls { gap: 8px; margin-bottom: 20px; }
-  .sp-search { min-width: 0; }
-  .sp-sortsel { max-width: 132px; padding: 12px 10px; }
-  .dataset-list { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .dataset-list .sp-card { border-radius: 14px; }
+  .sp-search-btn { padding: 0 16px; }
+  .sp-controls { gap: 12px; margin: 14px 0 18px; }
+  .sp-seg a { padding: 8px 11px; font-size: 13.5px; }
+  .sp-row { padding-left: 16px; gap: 6px 12px; }
+  .sp-home .sp-grid > li.sp-row { padding-left: 16px; }
+  .sp-row-t { font-size: 18px; }
 }
 
 @keyframes sp-fade { from { opacity: 0; } to { opacity: 1; } }
