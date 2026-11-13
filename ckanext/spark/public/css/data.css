@@ -26,5 +26,10 @@
 /* Pointer to someone else's portal: outline. */
 .sp-badge-ext { color: var(--sp-accent-text); border-color: var(--sp-accent); }
 
+/* Access: open is quiet; restricted is ink with a lock. */
+.sp-badge-lock { color: var(--sp-ink); border-color: var(--sp-field); background: var(--sp-bg-soft); }
+.sp-lock { flex-shrink: 0; }
+.sp-badge-pending { color: var(--sp-faint); border-style: dashed; border-color: var(--sp-field); }
+
 .sp-dcard .sp-badges { margin: 0 0 8px; }
 .sp-detail-wrap .sp-badges { margin: -4px 0 16px; }

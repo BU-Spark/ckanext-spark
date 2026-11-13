@@ -21,9 +21,8 @@
     {% endblock %}
   </h1>
   {% snippet 'snippets/sp_dataset_badges.html', pkg=pkg %}
-  {% if pkg.private or pkg.state.startswith('draft') or pkg.state == 'deleted' %}
+  {% if pkg.state.startswith('draft') or pkg.state == 'deleted' %}
     <p class="sp-flags">
-      {% if pkg.private %}<span class="sp-flag">{{ _('Private') }}</span>{% endif %}
       {% if pkg.state.startswith('draft') %}<span class="sp-flag">{{ _('Draft') }}</span>{% endif %}
       {% if pkg.state == 'deleted' %}<span class="sp-flag sp-flag-bad">{{ _('Deleted') }}</span>{% endif %}
     </p>

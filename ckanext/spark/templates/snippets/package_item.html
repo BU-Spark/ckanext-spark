@@ -28,7 +28,6 @@ item_class     - The class name to use on the list item.
               {%- if topic %}{{ topic.display_name or topic.title or topic.name }}{% if package.groups|length > 1 %} +{{ package.groups|length - 1 }}{% endif %}{% else %}{{ _('Dataset') }}{% endif -%}
               {%- if package.metadata_modified %} · {{ h.render_datetime(package.metadata_modified, '%b %Y') }}{% endif -%}
             </span>
-            {% if package.private %}<span class="sp-flag">{{ _('Private') }}</span>{% endif %}
             {% if package.get('state', '').startswith('draft') %}
               <span class="sp-flag">{{ _('Draft') }}</span>
             {% elif package.get('state', '').startswith('deleted') %}
