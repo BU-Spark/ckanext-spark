@@ -1,19 +1,21 @@
 {% ckan_extends %}
 
 {#
-Atlas masthead: accent rule, round logo + "BU Spark!" + mono crumb, mono nav.
-Replaces CKAN's two-bar header (account strip + navbar) and drops the sitewide
-search box; the homepage and /dataset each have their own. CKAN's block names
-are kept so the account links can still be overridden piecemeal.
+Masthead from the topic-directory design (mockup C .mast): white bar on the
+paper page, round logo + "BU Spark! · Data Catalog", sans nav with a teal
+underline on the current section. Replaces CKAN's two-bar header and drops
+the sitewide search box; the homepage, topics and /dataset each have their
+own. CKAN's block names are kept so the account links can still be
+overridden piecemeal.
 #}
 {% block header_wrapper %}
 <header class="sp-mast">
   <div class="sp-mast-in">
     {% block header_logo %}
       <a class="sp-brand" href="{{ h.url_for('home.index') }}">
-        <img src="{{ h.url_for_static('/images/spark-logo.png') }}" alt="" width="30" height="30">
+        <img src="{{ h.url_for_static('/images/spark-logo.png') }}" alt="" width="36" height="36">
         <b>BU Spark!</b>
-        <span class="sp-crumb">{{ _('Data Catalog') }}</span>
+        <span class="sp-crumb">&middot; {{ _('Data Catalog') }}</span>
       </a>
     {% endblock %}
 
@@ -25,12 +27,11 @@ are kept so the account links can still be overridden piecemeal.
               {% set dataset_type = h.default_package_type() %}
               {% set group_type = h.default_group_type('group') %}
               {{ h.build_nav_main(
-                (dataset_type ~ '.search',
-                  h.humanize_entity_type('package', dataset_type, 'main nav') or _('Datasets'),
-                  ['dataset', 'resource']),
                 (group_type ~ '.index', _('Topics'), ['group']),
-                ('home.about', _('About'))
+                (dataset_type ~ '.search', _('All datasets'), ['dataset', 'resource']),
+                ('home.about', _('About the catalog'))
               ) }}
+              <li class="sp-nav-out"><a href="https://atlas.buspark.io" rel="noopener">{{ _('Atlas projects') }} <span aria-hidden="true">&#8599;</span></a></li>
             {% endblock %}
           {% endblock %}
         </ul>

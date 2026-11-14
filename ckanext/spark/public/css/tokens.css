@@ -14,14 +14,19 @@
   --sp-field: #d8d8d8;
   --sp-bg: #ffffff;
   --sp-bg-soft: #f7f9f8;
+  /* Topic-directory (mockup C) paper and warm rules; the page background site-wide. */
+  --sp-paper: #faf8f4;
+  --sp-ink2: #4a5058;         /* 7.1:1 on paper */
+  --sp-rule: #dcd8cf;
+  --sp-rule2: #ebe7df;
   --sp-display: "Space Grotesk", system-ui, sans-serif;
   --sp-body: "IBM Plex Sans", system-ui, sans-serif;
   --sp-mono: "IBM Plex Mono", ui-monospace, monospace;
   --sp-radius: 10px;
   --sp-radius-sm: 6px;
   --sp-shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.1);
-  --sp-col: 1340px;           /* max content width (Atlas .wrap) */
-  --sp-gutter: 40px;          /* Atlas side padding; 16px at <=600px, set in shell.css */
+  --sp-col: 1176px;           /* max content width (mockup C .wrap: 1240 - 2x32) */
+  --sp-gutter: 32px;          /* mockup C side padding; 16px at <=600px, set in shell.css */
 }
 
 /* Topic wayfinding colours (TOPIC_STYLE in topics.py; keep in sync).

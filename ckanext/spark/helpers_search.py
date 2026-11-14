@@ -5,11 +5,8 @@ area's HELPERS, so areas never edit the same Python file.
 """
 
 import logging
-from urllib.parse import urlparse
 
 from ckan.plugins import toolkit
-
-from ckanext.spark.helpers import _extra, dataset_origin
 
 log = logging.getLogger(__name__)
 
@@ -23,29 +20,6 @@ ORG_LABELS = {
     "analyze-boston-external": "City of Boston · via Analyze Boston",
     "external-sources": "Other external publishers",
 }
-
-
-def credit(pkg):
-    """Who made a dataset: {'external', 'name', 'via', 'project'}. No queries.
-
-    Hosted: BU Spark!, with the project (the `source` extra) when known.
-    External: the real publisher. Analyze Boston pointers are the City of
-    Boston's data, credited "via Analyze Boston"; others credit `source`.
-    """
-    org = pkg.get("organization") or {}
-    source = (_extra(pkg, "source") or "").strip()
-    if not dataset_origin(pkg)["external"]:
-        return {"external": False, "name": "BU Spark!", "via": None, "project": source}
-    if "analyze boston" in source.lower() or org.get("name") == "analyze-boston-external":
-        return {"external": True, "name": "City of Boston", "via": "Analyze Boston", "project": ""}
-    name = source.split("(")[0].strip()
-    if not name and org.get("name") not in ORG_LABELS:
-        name = org.get("title") or ""
-    if not name:
-        resources = pkg.get("resources") or []
-        name = urlparse((resources[0].get("url") if resources else "") or "").hostname or ""
-        name = name[4:] if name.startswith("www.") else name
-    return {"external": True, "name": name or toolkit._("an external publisher"), "via": None, "project": ""}
 
 
 def facet_label(field, value, default=None):
@@ -104,7 +78,6 @@ def kind_counts(package_type="dataset"):
 
 
 HELPERS = {
-    "spark_credit": credit,
     "spark_facet_label": facet_label,
     "spark_facet_title": facet_title,
     "spark_kind_counts": kind_counts,

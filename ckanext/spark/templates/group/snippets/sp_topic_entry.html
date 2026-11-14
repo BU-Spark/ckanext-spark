@@ -9,9 +9,9 @@ entry - from h.spark_topic_entries: pkg, publisher, formats, also_in
 <article class="sp-tp-entry">
   <h3><a href="{{ h.url_for((pkg.type or 'dataset') ~ '.read', id=pkg.name) }}">{{ h.dataset_display_name(pkg) }}</a></h3>
   {% if pub.external %}
-    <span class="sp-tp-kind sp-tp-kind-ext"><i aria-hidden="true"></i>{{ _('External') }}</span>
+    <span class="sp-kind sp-kind-ext"><i aria-hidden="true"></i>{{ _('External') }}</span>
   {% else %}
-    <span class="sp-tp-kind sp-tp-kind-spark"><i aria-hidden="true"></i>{{ _('Spark project') }}</span>
+    <span class="sp-kind sp-kind-spark"><i aria-hidden="true"></i>{{ _('Spark project') }}</span>
   {% endif %}
   {% if pkg.notes %}
     <p class="sp-tp-d">{{ h.markdown_extract(pkg.notes, extract_length=240) }}</p>

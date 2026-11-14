@@ -1,5 +1,5 @@
 /* shell.css -- page shell for every Data@Spark page: base reset over
-   Bootstrap/CKAN, Atlas masthead, skip link, flash, breadcrumb, footer,
+   Bootstrap/CKAN, mockup C masthead on paper, skip link, flash, breadcrumb, footer,
    global buttons + form controls. Values are copied from Atlas
    (spark-portfolio/atlas/app/globals.css, components/Gallery.tsx masthead,
    components/AuthStrip.tsx); deviations are marked "a11y:" where an Atlas grey
@@ -12,7 +12,7 @@
   /* Bootstrap reads these for body, so CKAN widgets inherit Atlas type. */
   --bs-body-font-family: var(--sp-body);
   --bs-body-color: var(--sp-ink);
-  --bs-body-bg: var(--sp-bg);
+  --bs-body-bg: var(--sp-paper);
   --bs-body-font-size: 15px;
   --bs-body-line-height: 1.55;
 }
@@ -27,7 +27,7 @@ body {
   font-size: 15px;
   line-height: 1.55;
   color: var(--sp-ink);
-  background: var(--sp-bg);
+  background: var(--sp-paper);     /* mockup C paper, every page */
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -113,47 +113,32 @@ body > .visually-hidden-focusable a {
   text-decoration: none;
 }
 
-/* ---------- Masthead (Atlas Gallery.tsx <header>) ---------- */
+/* ---------- Masthead (mockup C .mast) ---------- */
 .sp-mast {
-  background: var(--sp-bg);
-  border-top: 3px solid var(--sp-accent);
-  border-bottom: 1px solid #ececec;
+  background: #fff;
+  border-bottom: 1px solid var(--sp-rule);
   padding: 0 var(--sp-gutter);
 }
 .sp-mast-in {
   display: flex;
   align-items: center;
   gap: 24px;
-  height: 62px;
+  height: 68px;
   max-width: var(--sp-col);
   margin: 0 auto;
 }
 .sp-brand {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 10px;
   min-width: 0;
   text-decoration: none;
+  white-space: nowrap;
 }
 .sp-brand:hover { text-decoration: none; }
-.sp-brand img { height: 30px; width: auto; display: block; }
-.sp-brand b {
-  font-family: var(--sp-display);
-  font-weight: 700;
-  font-size: 19px;
-  line-height: 1;
-  color: var(--sp-ink);
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-.sp-crumb {
-  font-family: var(--sp-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--sp-faint);          /* a11y: Atlas #9a9a9a is 2.8:1 */
-  white-space: nowrap;
-}
+.sp-brand img { width: 36px; height: 36px; border-radius: 50%; display: block; }
+.sp-brand b { font: 600 15px/1 var(--sp-display); color: var(--sp-ink); }
+.sp-crumb { font: 500 12px/1 var(--sp-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--sp-ink2); }
 
 .sp-navs { margin-left: auto; display: flex; align-items: center; gap: 22px; }
 .sp-nav ul,
@@ -165,68 +150,48 @@ body > .visually-hidden-focusable a {
   align-items: center;
   gap: 22px;
 }
-/* Atlas has no public nav; links reuse the AuthStrip link style
-   (mono 11.5px / .06em / uppercase / #55595e, no border or background). */
 .sp-nav a,
 .sp-account a,
 .sp-account button {
-  position: relative;
   display: block;
-  font-family: var(--sp-mono);
-  font-size: 11.5px;
-  font-weight: 400;
-  line-height: 18px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--sp-sec);
+  font: 500 15px/20px var(--sp-body);
+  color: var(--sp-ink);
   background: none;
   border: 0;
-  padding: 22px 0;                 /* 18 + 44 = the 62px masthead row */
+  padding: 24px 0;                 /* 20 + 48 = the 68px masthead row */
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;
 }
+.sp-account a, .sp-account button { color: var(--sp-ink2); font-size: 14px; }
 .sp-nav a:hover,
 .sp-account a:hover,
-.sp-account button:hover { color: var(--sp-ink); text-decoration: none; }
-.sp-nav li.active > a { color: var(--sp-ink); }
-/* active marker: Atlas admin .nav a.active::after */
-.sp-nav li.active > a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--sp-accent);
-  border-radius: 2px 2px 0 0;
-}
+.sp-account button:hover { color: var(--sp-accent-text); text-decoration: none; }
+.sp-nav li.active > a { box-shadow: inset 0 -2px 0 var(--sp-accent); }
 .sp-account form { margin: 0; }
-/* 1x16 #d4d4d4 divider, as between brand and section name on Atlas detail pages */
 .sp-account { display: flex; align-items: center; gap: 22px; }
-.sp-account::before { content: ""; width: 1px; height: 16px; background: #d4d4d4; }
-/* signed-in marker: AuthStrip "BU view" (mono 11px uppercase accent) */
-.sp-account a.sp-me { font-size: 11px; color: var(--sp-accent-text); max-width: 16ch; overflow: hidden; text-overflow: ellipsis; }
+.sp-account::before { content: ""; width: 1px; height: 16px; background: var(--sp-rule); }
+.sp-account a.sp-me { color: var(--sp-accent-text); max-width: 16ch; overflow: hidden; text-overflow: ellipsis; }
 
-/* Narrow: nav drops to a second row under the brand (Atlas .spark-nav wraps). */
+/* Narrow: mockup C hides its nav; CKAN needs it, so it drops to a second row. */
 @media (max-width: 900px) {
   .sp-mast-in { flex-wrap: wrap; height: auto; row-gap: 0; }
-  .sp-brand { height: 62px; }
+  .sp-brand { height: 60px; }
   .sp-navs {
     width: 100%;
     margin-left: 0;
     flex-wrap: wrap;
     column-gap: 18px;
     row-gap: 0;
-    border-top: 1px solid #f2f2f2;
+    border-top: 1px solid var(--sp-rule2);
   }
   .sp-nav ul, .sp-account ul { flex-wrap: wrap; column-gap: 18px; row-gap: 0; }
   .sp-account { gap: 18px; }
-  .sp-nav a, .sp-account a, .sp-account button { padding: 12px 0; }
+  .sp-nav a, .sp-account a, .sp-account button { font-size: 14px; padding: 11px 0; }
 }
 @media (max-width: 420px) {
   .sp-account::before { display: none; }
-  .sp-account { margin-left: auto; }   /* sets account links apart from the section links */
+  .sp-nav-out { display: none; }       /* Atlas link: the about page links it too */
 }
 
 /* ---------- Flash messages + alerts ---------- */
@@ -281,11 +246,12 @@ body > .visually-hidden-focusable a {
   .toolbar .breadcrumb { color: var(--sp-faint); text-shadow: none; }
 }
 
-/* ---------- Footer (Atlas has none; kept quiet: hairline + mono links) ---------- */
+/* ---------- Footer (mockup C: one quiet line on the paper, then mono links) ---------- */
 .site-footer {
-  background: var(--sp-bg);
-  border-top: 1px solid #ececec;
-  padding: 26px 0 30px;
+  background: none;
+  border-top: 1px solid var(--sp-rule);
+  padding: 28px 0 48px;
+  margin-top: 40px;
 }
 .sp-foot {
   display: flex;
@@ -296,13 +262,11 @@ body > .visually-hidden-focusable a {
 }
 .sp-foot-about {
   margin: 0;
-  max-width: 620px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--sp-sec);
+  max-width: 72ch;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--sp-ink2);
 }
-.site-footer .sp-foot-about a { color: var(--sp-ink); }
-.sp-foot-about b { font-family: var(--sp-display); font-weight: 700; letter-spacing: -0.01em; }
 .sp-foot-links {
   list-style: none;
   margin: 0;
@@ -313,10 +277,10 @@ body > .visually-hidden-focusable a {
 }
 .site-footer .sp-foot-links a {
   font-family: var(--sp-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--sp-sec);
+  color: var(--sp-ink2);
   text-decoration: none;
 }
 .site-footer .sp-foot-links a:hover { color: var(--sp-ink); }

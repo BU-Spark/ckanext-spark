@@ -9,7 +9,7 @@ import logging
 from ckan.plugins import toolkit
 
 from ckanext.spark import helpers
-from ckanext.spark.topics import SPARK_TOPICS, TOPIC_STYLE
+from ckanext.spark.topics import BY_TITLE, SPARK_TOPICS, TOPIC_STYLE
 
 log = logging.getLogger(__name__)
 
@@ -31,14 +31,10 @@ def publisher(pkg):
     Boston's portal, so it is the "via", never the maker. Spark datasets carry
     the project repo or collection in `publisher` (may be empty).
     """
-    origin = helpers.dataset_origin(pkg)
-    source = (helpers._extra(pkg, "source") or "").strip()
-    if not origin["external"]:
-        return {"external": False, "publisher": source, "via": ""}
-    name = source or origin["source"]
-    if "analyze boston" in name.lower():
-        return {"external": True, "publisher": "City of Boston", "via": "Analyze Boston"}
-    return {"external": True, "publisher": name, "via": ""}
+    c = helpers.credit(pkg)
+    if not c["external"]:
+        return {"external": False, "publisher": c["project"], "via": ""}
+    return {"external": True, "publisher": c["name"], "via": c["via"] or ""}
 
 
 def interleave(spark, external, limit=PREVIEW):
@@ -64,7 +60,7 @@ def group_directory(result):
                 by_topic[group["name"]][row["external"]].append(row)
 
     topics = []
-    for num, (name, title) in enumerate(sorted(SPARK_TOPICS, key=lambda t: t[1]), 1):
+    for num, (name, title) in enumerate(BY_TITLE, 1):
         spark, external = by_topic[name]
         colour, scope = TOPIC_STYLE.get(name, (None, ""))
         topics.append({

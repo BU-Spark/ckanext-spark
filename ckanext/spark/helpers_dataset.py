@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 from ckan.plugins import toolkit
 
 from ckanext.spark.helpers import _extra, dataset_origin
+from ckanext.spark.helpers import credit as shared_credit
 from ckanext.spark.topics import SPARK_TOPICS, TOPIC_STYLE
 
 log = logging.getLogger(__name__)
@@ -65,15 +66,9 @@ def dataset_profile(pkg):
     urls = [r.get("url") for r in resources if _is_url(r.get("url"))]
 
     if external:
-        org_title = ((pkg.get("organization") or {}).get("title") or "")
-        label = source or org_title
         landing = urls[0] if urls else ""
-        if "analyze boston" in label.lower():
-            publisher, via = "City of Boston", "Analyze Boston"
-        else:
-            # "Foo (foo.org)" -> "Foo"; an org title like "External sources" is not a publisher.
-            publisher = source.split("(")[0].strip() or _host(landing)
-            via = ""
+        c = shared_credit(pkg)
+        publisher, via = c["name"], c["via"] or ""
         repo = ""
         site = via or _host(landing) or publisher
         credit = "Published by " + publisher + (" · via " + via if via else "")

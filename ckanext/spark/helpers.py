@@ -82,22 +82,6 @@ def _cached(key, refresh, default):
     return value
 
 
-def _datasets(**params):
-    """Return dataset search results without per-dataset API calls."""
-    search_params = {"rows": 6}
-    search_params.update(params)
-    result = toolkit.get_action("package_search")({}, search_params)
-    return result["results"]
-
-
-def all_datasets():
-    return _cached(
-        "all_datasets",
-        lambda: _datasets(sort="metadata_modified desc"),
-        [],
-    )
-
-
 def _refresh_topic_counts():
     """Ask Solr how many datasets sit in each group. One query, no dataset bodies.
 
@@ -152,20 +136,6 @@ def dataset_count():
     return _topic_summary()["total"]
 
 
-def topics():
-    """Return the canonical topic taxonomy, each with its dataset count.
-
-    Always returns all of SPARK_TOPICS in taxonomy order, including topics with
-    no datasets yet -- the point of a fixed taxonomy is that the shape of it is
-    visible before it's full. Counts are cached; see topic_counts().
-    """
-    counts = topic_counts()
-    return [
-        {"name": name, "title": title, "count": counts.get(name, 0)}
-        for name, title in SPARK_TOPICS
-    ]
-
-
 # Orgs that only hold pointers to someone else's data. Fallback for datasets
 # created before the seed tool started writing the `kind` extra.
 EXTERNAL_ORGS = {"analyze-boston-external", "external-sources"}
@@ -212,6 +182,33 @@ def dataset_origin(pkg):
     return {"external": True, "source": source[:24]}
 
 
+def credit(pkg):
+    """Who made a dataset: {'external', 'name', 'via', 'project'}. No queries.
+
+    The one publisher rule every page uses. Hosted: BU Spark!, with the project
+    (the `source` extra) when known. External: the real publisher, never the
+    holding org. Analyze Boston pointers are the City of Boston's data,
+    credited "via Analyze Boston"; others credit `source` as written (not
+    dataset_origin's short label, which cuts "US Census Bureau" to "Census
+    Bureau"), else the org title unless it is a listing bucket, else the host.
+    """
+    org = pkg.get("organization") or {}
+    source = (_extra(pkg, "source") or "").strip()
+    if not dataset_origin(pkg)["external"]:
+        return {"external": False, "name": "BU Spark!", "via": None, "project": source}
+    if "analyze boston" in source.lower() or org.get("name") == "analyze-boston-external":
+        return {"external": True, "name": "City of Boston", "via": "Analyze Boston", "project": ""}
+    name = source.split("(")[0].strip()
+    if not name and org.get("name") not in EXTERNAL_ORGS:
+        name = org.get("title") or ""
+    if not name:
+        resources = pkg.get("resources") or []
+        name = urlparse((resources[0].get("url") if resources else "") or "").hostname or ""
+        name = name[4:] if name.startswith("www.") else name
+    return {"external": True, "name": name or toolkit._("an external publisher"),
+            "via": None, "project": ""}
+
+
 def datastore_preview(pkg):
     """First DataStore-backed resource of a dataset, with its first 10 rows.
 
@@ -249,10 +246,9 @@ def get_helpers():
 
     merged = {
         "spark_topic_style": topic_style,
-        "spark_all_datasets": all_datasets,
-        "spark_topics": topics,
         "spark_dataset_count": dataset_count,
         "spark_dataset_origin": dataset_origin,
+        "spark_credit": credit,
         "spark_datastore_preview": datastore_preview,
     }
     for area in (helpers_home, helpers_topic, helpers_dataset, helpers_search):

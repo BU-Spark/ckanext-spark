@@ -1,6 +1,8 @@
 /* directory.css -- shared pieces of the topic-directory design. Uses tokens.css.
-   Spark vs external marker: filled teal dot = hosted by a Spark project,
-   hollow ring = external pointer. Markup: <span class="sp-kind sp-kind-spark"><i></i>Spark project</span> */
+   Spark vs external marker, the one definition every page uses (mockup C .kind):
+   filled teal dot = hosted by a Spark project, hollow ring = external pointer.
+   Markup: <span class="sp-kind sp-kind-spark"><i></i>Spark project</span>;
+   a bare <i class="sp-kind-spark"> (search tabs) draws just the dot. */
 .sp-kind {
   display: inline-flex;
   align-items: center;
@@ -10,8 +12,8 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-.sp-kind i { width: 9px; height: 9px; display: inline-block; flex: none; border-radius: 50%; }
+.sp-kind i, i.sp-kind-spark, i.sp-kind-ext { width: 9px; height: 9px; display: inline-block; flex: none; border-radius: 50%; }
 .sp-kind-spark { color: var(--sp-accent-text); }
-.sp-kind-spark i { background: var(--sp-accent); }
-.sp-kind-ext { color: var(--sp-sec); }
-.sp-kind-ext i { border: 1.5px solid currentColor; }
+.sp-kind-spark i, i.sp-kind-spark { background: var(--sp-accent); }
+.sp-kind-ext { color: var(--sp-ink2); }
+.sp-kind-ext i, i.sp-kind-ext { border: 1.5px solid currentColor; }

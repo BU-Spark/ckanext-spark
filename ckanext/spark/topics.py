@@ -38,6 +38,10 @@ SPARK_TOPICS = [
 # into something displayable.
 TITLES = dict(SPARK_TOPICS)
 
+# Display order and numbering for every page ("Topic 08 of 11"): by title, as
+# the topic-directory index does (Arts = 01). SPARK_TOPICS keeps Atlas's order.
+BY_TITLE = sorted(SPARK_TOPICS, key=lambda t: t[1])
+
 # Quiet wayfinding colour and a one-line scope per topic (Data@Spark "topic
 # directory" design). Every colour is >= 4.9:1 on the paper background, so it is
 # safe for text. Teal stays reserved for brand and actions. Keyed by group name,

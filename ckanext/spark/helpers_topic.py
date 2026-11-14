@@ -13,7 +13,7 @@ from urllib.parse import urlencode
 from ckan.plugins import toolkit
 
 from ckanext.spark import helpers
-from ckanext.spark.topics import SPARK_TOPICS, TITLES, TOPIC_STYLE
+from ckanext.spark.topics import BY_TITLE, TITLES, TOPIC_STYLE
 
 log = logging.getLogger(__name__)
 
@@ -27,8 +27,7 @@ KINDS = ("hosted", "pointer")
 # largest topic holds 13. Past it the counts undercount; switch to facets then.
 SUMMARY_ROWS = 1000
 
-# Numbered in title order, like the homepage index (helpers_home.py).
-_BY_TITLE = sorted(SPARK_TOPICS, key=lambda t: t[1])
+_BY_TITLE = BY_TITLE  # numbered in title order on every page (topics.py)
 _NUMBER = {name: i for i, (name, _title) in enumerate(_BY_TITLE, 1)}
 
 
@@ -46,16 +45,9 @@ def publisher(pkg):
     the maker: it becomes "City of Boston" via "Analyze Boston". Other external
     entries are credited to their `source` extra as written.
     """
-    origin = helpers.dataset_origin(pkg)
-    source = (helpers._extra(pkg, "source") or "").strip()
-    if not origin["external"]:
-        return {"external": False, "name": "BU Spark!", "via": None, "source": source}
-    label = source.split("(")[0].strip() or origin["source"]
-    if "analyze boston" in label.lower():
-        return {"external": True, "name": "City of Boston", "via": "Analyze Boston",
-                "source": source}
-    return {"external": True, "name": label or toolkit._("an external publisher"),
-            "via": None, "source": source}
+    c = helpers.credit(pkg)
+    return {"external": c["external"], "name": c["name"], "via": c["via"],
+            "source": (helpers._extra(pkg, "source") or "").strip()}
 
 
 def _topic_title(group):

@@ -6,21 +6,9 @@
    on organization pages), dataset rows (package_item.html, everywhere a
    package_list renders) and CKAN's pager. */
 
-/* Local tokens: mockup C greys with no tokens.css equivalent yet. */
-:root {
-  --sps-ink2: #4a5058;    /* C --ink2: 7.6:1 on paper */
-  --sps-line: #dcd8cf;    /* C --line */
-  --sps-line2: #ebe7df;   /* C --line2 */
-  --sps-paper: #faf8f4;   /* C --paper */
-}
-
-/* ponytail: scoped stand-in until tokens.css/shell.css carry C's paper
-   background site-wide (requested from the integrator). */
-body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
-
 /* ── Header: C .crumb + .thead, with ink instead of a topic colour ── */
-.sp-ds-crumb { margin: 0; padding: 22px 0 0; font: 400 13px var(--sp-mono); color: var(--sps-ink2); }
-.sp-ds-crumb a { color: var(--sps-ink2); text-decoration: underline; }
+.sp-ds-crumb { margin: 0; padding: 22px 0 0; font: 400 13px var(--sp-mono); color: var(--sp-ink2); }
+.sp-ds-crumb a { color: var(--sp-ink2); text-decoration: underline; }
 .sp-ds-crumb a:hover { color: var(--sp-ink); }
 .sp-ds-thead { border-left: 8px solid var(--sp-ink); padding: 6px 0 6px 24px; margin: 20px 0 32px; }
 .sp-ds-label {
@@ -28,7 +16,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   font: 500 12px/1.3 var(--sp-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--sps-ink2);
+  color: var(--sp-ink2);
 }
 .sp-ds-thead h1 {
   margin: 6px 0 16px;
@@ -103,7 +91,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   font: 500 12px/1.3 var(--sp-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--sps-ink2);
+  color: var(--sp-ink2);
 }
 .sp-fg-clear,
 .sp-fg-more {
@@ -121,7 +109,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   justify-content: space-between;
   gap: 10px;
   padding: 7px 0;
-  border-bottom: 1px solid var(--sps-line2);
+  border-bottom: 1px solid var(--sp-rule2);
   font-size: 15px;
   line-height: 1.35;
   color: var(--sp-ink);
@@ -131,7 +119,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
 .sp-fo:hover .sp-fl { text-decoration: underline; text-underline-offset: 3px; }
 .sp-fo:focus-visible { outline: 3px solid var(--sp-accent); outline-offset: 2px; border-radius: 2px; }
 .sp-fl { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.sp-fc { flex: none; font: 400 13px var(--sp-mono); color: var(--sps-ink2); }
+.sp-fc { flex: none; font: 400 13px var(--sp-mono); color: var(--sp-ink2); }
 /* Topic rows: a short bar in the topic's wayfinding colour (tokens.css --t). */
 .sp-fg-topics .sp-fl { display: flex; gap: 10px; align-items: baseline; }
 .sp-fg-topics .sp-fl::before {
@@ -140,7 +128,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   width: 4px;
   height: 0.95em;
   border-radius: 1px;
-  background: var(--t, var(--sps-line));
+  background: var(--t, var(--sp-rule));
   transform: translateY(2px);
 }
 /* Selected: tinted row, bold label in the topic colour (ink elsewhere). */
@@ -154,7 +142,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   font-weight: 600;
 }
 .sp-fo.is-active .sp-fc { font-size: 16px; line-height: 1; color: inherit; }
-.sp-fg-empty { margin: 6px 0 0; font-size: 13px; color: var(--sps-ink2); }
+.sp-fg-empty { margin: 6px 0 0; font-size: 13px; color: var(--sp-ink2); }
 
 /* ── Search form: C .search, then the tabs + sort row ── */
 .search-form {
@@ -227,7 +215,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   text-decoration: none;
 }
 .sp-seg a + a { border-left: 1.5px solid var(--sp-ink); }
-.sp-seg a:hover { background: var(--sps-paper); color: var(--sp-ink); text-decoration: underline; }
+.sp-seg a:hover { background: var(--sp-paper); color: var(--sp-ink); text-decoration: underline; }
 .sp-seg a[aria-current] { background: var(--sp-ink); color: #fff; text-decoration: none; }
 .sp-seg a:focus-visible { outline: 3px solid var(--sp-accent); outline-offset: -3px; border-radius: 0; }
 .sp-seg-n { font: 400 12.5px var(--sp-mono); opacity: 0.85; }
@@ -239,7 +227,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   font: 500 12px var(--sp-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--sps-ink2);
+  color: var(--sp-ink2);
 }
 .sp-sortsel {
   padding: 8px 12px;
@@ -293,7 +281,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   cursor: pointer;
 }
 .sp-chip:hover { border-color: var(--t, var(--sp-ink)); color: var(--t, var(--sp-ink)); text-decoration: none; }
-.sp-chip-k { font-weight: 400; color: var(--sps-ink2); }
+.sp-chip-k { font-weight: 400; color: var(--sp-ink2); }
 .sp-chip-x { font-size: 15px; line-height: 1; }
 .sp-chip:focus-visible { outline: 3px solid var(--sp-accent); outline-offset: 2px; }
 .sp-chip-filter {
@@ -308,7 +296,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
 }
 
 /* CKAN's "Please try another search." under an empty result. */
-.search-form ~ .extra { margin: 0; padding: 48px 0; font-size: 15px; color: var(--sps-ink2); }
+.search-form ~ .extra { margin: 0; padding: 48px 0; font-size: 15px; color: var(--sp-ink2); }
 
 /* Add-dataset button for editors. */
 .sp-primary-action { display: flex; justify-content: flex-end; margin: 0 0 16px; }
@@ -330,7 +318,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: 1px solid var(--sps-line);
+  border-bottom: 1px solid var(--sp-rule);
 }
 .sp-row {
   position: relative;
@@ -339,7 +327,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   gap: 6px 20px;
   margin: 0;
   padding: 18px 0 18px 20px;
-  border-top: 1px solid var(--sps-line);
+  border-top: 1px solid var(--sp-rule);
 }
 .sp-row::before {
   content: "";
@@ -349,7 +337,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   bottom: 20px;
   width: 4px;
   border-radius: 2px;
-  background: var(--t, var(--sps-line));
+  background: var(--t, var(--sp-rule));
 }
 .sp-row-t { margin: 0; font: 600 19px/1.25 var(--sp-display); letter-spacing: -0.005em; overflow-wrap: anywhere; }
 .sp-row-t a { color: var(--sp-ink); text-decoration: none; }
@@ -361,16 +349,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   margin: 0;
   font-size: 15px;
   line-height: 1.5;
-  color: var(--sps-ink2);
-}
-/* ponytail: stopgap until the home area drops its card grid (home.css
-   .sp-home .sp-grid). Its 230px columns and `li { display:flex; padding:0;
-   border:0 }` crush rows to one letter per line. Delete once home ships. */
-.sp-home .sp-grid:has(> .sp-row) { display: block; }
-.sp-home .sp-grid > li.sp-row {
-  display: grid;
-  padding: 18px 0 18px 20px;
-  border-top: 1px solid var(--sps-line);
+  color: var(--sp-ink2);
 }
 .sp-row-meta {
   grid-column: 1 / -1;
@@ -379,27 +358,13 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   align-items: baseline;
   gap: 4px 16px;
   font-size: 13px;
-  color: var(--sps-ink2);
+  color: var(--sp-ink2);
 }
-.sp-row-topic { font: 500 12px var(--sp-mono); color: var(--t, var(--sps-ink2)); }
+.sp-row-topic { font: 500 12px var(--sp-mono); color: var(--t, var(--sp-ink2)); }
 .sp-row-fmt { font: 500 12px var(--sp-mono); letter-spacing: 0.02em; color: var(--sp-ink); }
 
-/* Spark vs external marker (C .kind): filled teal dot vs hollow ring. */
-.sp-kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding-top: 4px;
-  font: 500 11.5px/1.2 var(--sp-mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.sp-kind i, i.sp-kind-spark, i.sp-kind-ext { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; }
-.sp-kind-spark { color: var(--sp-accent-text); }
-.sp-kind-spark i, i.sp-kind-spark { background: var(--sp-accent); }
-.sp-kind-ext { color: var(--sps-ink2); }
-.sp-kind-ext i, i.sp-kind-ext { border: 1.5px solid var(--sps-ink2); }
+/* Kind marker (.sp-kind) lives in directory.css; rows nudge it to the title's baseline. */
+.sp-row .sp-kind { padding-top: 4px; }
 
 /* State pills (draft/restricted amber, deleted red). Also used by the dataset
    header (package/read.html). */
@@ -449,7 +414,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
 /* (0,3,1): beats Bootstrap's .page-item.active .page-link (0,3,0). */
 .pagination .page-item.active > .page-link,
 .pagination .page-item.active > span { background: var(--sp-ink); border-color: var(--sp-ink); color: #fff; }
-.pagination .disabled > a { color: var(--sps-ink2); border-color: var(--sps-line); pointer-events: none; }
+.pagination .disabled > a { color: var(--sp-ink2); border-color: var(--sp-rule); pointer-events: none; }
 .pagination .page-item:not(.active) > .page-link:focus { box-shadow: none; }
 .pagination li > a:focus-visible { outline: 3px solid var(--sp-accent); outline-offset: 2px; box-shadow: none; }
 
@@ -584,7 +549,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
     overflow-y: auto;
     padding: 12px 16px 22px;
     border-radius: 12px 12px 0 0;
-    background: var(--sps-paper);
+    background: var(--sp-paper);
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
     animation: sp-sheet-up 0.24s ease;
   }
@@ -593,7 +558,7 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
     width: 38px;
     height: 4px;
     border-radius: 3px;
-    background: var(--sps-line);
+    background: var(--sp-rule);
     margin: 2px auto 12px;
   }
   .js .sp-sheet-only { display: inline-block; }
@@ -610,7 +575,6 @@ body:has(.wrapper.sp-dsearch) { background: var(--sps-paper); }
   .sp-controls { gap: 12px; margin: 14px 0 18px; }
   .sp-seg a { padding: 8px 11px; font-size: 13.5px; }
   .sp-row { padding-left: 16px; gap: 6px 12px; }
-  .sp-home .sp-grid > li.sp-row { padding-left: 16px; }
   .sp-row-t { font-size: 18px; }
 }
 

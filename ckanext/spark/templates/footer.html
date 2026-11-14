@@ -1,15 +1,18 @@
 {% ckan_extends %}
 
+{#
+Footer from the topic-directory design (mockup C): one quiet line saying what
+the catalog is and how external data is credited, then a few mono links and
+CKAN's language selector.
+#}
 {% block footer_content %}
   <div class="sp-foot">
     <p class="sp-foot-about">
-      <a href="https://www.bu.edu/spark/" rel="noopener"><b>BU Spark!</b></a>
-      {{ _('is a technology incubator and experiential learning lab for student-led computational and data-driven projects at Boston University.') }}
+      {{ _("Data@Spark is BU Spark!'s catalog of data from student projects, plus pointers to public datasets elsewhere. External datasets are credited to their publishers and link to the original source.") }}
     </p>
     <ul class="sp-foot-links">
-      <li><a href="{{ h.url_for('home.about') }}">{{ _('About') }}</a></li>
+      <li><a href="https://www.bu.edu/spark/" rel="noopener">{{ _('BU Spark!') }}</a></li>
       <li><a href="{{ h.url_for(h.default_group_type('organization') ~ '.index') }}">{{ _('Organizations') }}</a></li>
-      <li><a href="{{ h.url_for(h.default_package_type() ~ '.search', tags='featured') }}">{{ _('Featured') }}</a></li>
       <li><a href="{{ h.url_for('api.get_api', ver=3) }}">{{ _('API') }}</a></li>
       <li><a href="https://ckan.org/" rel="noopener">{{ _('Powered by CKAN') }}</a></li>
     </ul>

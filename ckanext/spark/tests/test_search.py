@@ -7,6 +7,7 @@ nothing here creates, edits or deletes datasets (no clean_db / factories).
 import pytest
 from werkzeug.datastructures import MultiDict
 
+import ckanext.spark.helpers as helpers
 import ckanext.spark.helpers_search as hs
 
 
@@ -40,7 +41,7 @@ def _pkg(kind=None, source=None, org=None, url="https://example.org/x"):
      ("census.gov", None, "")),
 ])
 def test_credit(pkg, expected):
-    c = hs.credit(pkg)
+    c = helpers.credit(pkg)  # the shared rule every page credits with
     assert (c["name"], c["via"], c["project"]) == expected
     assert c["external"] == (expected[0] != "BU Spark!")
     assert "external" not in c["name"].lower()
@@ -154,15 +155,3 @@ def test_facet_side_lists(app):
     assert "tags=boston" in g and "tags=transit" in g
     for tag in ("pointer", "storage-pending", "analyze-boston"):
         assert "tags=%s" % tag not in g
-
-
-def test_home_card_grid_rows_have_the_stopgap():
-    # home/index.html still puts package_item.html rows (li.sp-row) in its card
-    # grid; until home drops that grid, search.css must stack them. Static check
-    # because the test Solr has no rows, so GET / renders an empty grid.
-    import os
-    root = os.path.dirname(hs.__file__)
-    home = open(os.path.join(root, "templates/home/index.html")).read()
-    if "sp-grid" in home and "snippets/package_item.html" in home:
-        css = open(os.path.join(root, "public/css/search.css")).read()
-        assert ".sp-home .sp-grid:has(> .sp-row) { display: block; }" in css
