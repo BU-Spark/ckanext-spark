@@ -1,0 +1,27 @@
+{#
+Where the data lives, as the topic-directory kind marker: a filled teal dot for
+data hosted by a Spark project, a hollow ring for an external pointer. Plus a
+lock pill for private datasets and a quiet "files pending" pill.
+Used on dataset cards (snippets/package_item.html) and the dataset header
+(package/read.html). Styles: public/css/data.css.
+
+pkg     - A package dict (a search result is enough; h.spark_dataset_origin makes no calls).
+pending - false to leave out the "files pending" pill (the dataset page says it in its facts).
+#}
+{% set origin = h.spark_dataset_origin(pkg) %}
+<span class="sp-badges">
+  {%- if origin.external -%}
+    <span class="sp-kind sp-kind-ext" title="{{ _('Listed here, hosted by') }} {{ origin.source or _('an external source') }}"><i aria-hidden="true"></i>{{ _('External') }}</span>
+  {%- else -%}
+    <span class="sp-kind sp-kind-spark" title="{{ _('Data from a BU Spark! project, downloadable here') }}"><i aria-hidden="true"></i>{{ _('Spark project') }}</span>
+  {%- endif -%}
+  {%- if pkg.private -%}
+    {# Private datasets only reach users allowed to see them; the pill says so. #}
+    <span class="sp-badge sp-badge-lock" title="{{ _('Restricted: only visible to authorized users') }}"><svg class="sp-lock" role="img" aria-label="{{ _('Locked') }}" viewBox="0 0 12 12" width="10" height="10"><path fill="currentColor" d="M3.5 5V3.75a2.5 2.5 0 0 1 5 0V5h.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.25 0h2.5V3.75a1.25 1.25 0 0 0-2.5 0z"/></svg>{{ _('Restricted') }}</span>
+  {%- endif -%}
+  {%- if pending is not defined or pending -%}
+    {%- if 'storage-pending' in (pkg.tags or [])|map(attribute='name') -%}
+      <span class="sp-badge sp-badge-pending" title="{{ _('Files are still being uploaded to Spark storage') }}">{{ _('Files pending') }}</span>
+    {%- endif -%}
+  {%- endif -%}
+</span>

@@ -1,0 +1,44 @@
+/* Data@Spark design tokens -- lifted from Atlas (spark-portfolio/atlas/app/globals.css)
+   so the catalog and the project gallery read as one product. Every other
+   stylesheet in this folder uses these variables; do not hard-code colours. */
+:root {
+  --sp-accent: #0fa392;       /* Atlas brand teal: borders, rules, focus rings only (3.15:1 on white) */
+  --sp-accent-text: #0b7f72;  /* 4.89:1 on white: accent text and accent-filled buttons with white text */
+  --sp-accent-deep: #096b60;  /* hover/pressed */
+  --sp-accent-wash: #e7f6f4;  /* tinted backgrounds (pills, active facet) */
+  --sp-ink: #16191c;
+  --sp-sec: #55595e;
+  --sp-faint: #6b6f75;        /* smallest grey that still passes AA on white */
+  --sp-line: #e6e6e6;
+  --sp-line-soft: #f1f1f1;
+  --sp-field: #d8d8d8;
+  --sp-bg: #ffffff;
+  --sp-bg-soft: #f7f9f8;
+  /* Topic-directory (mockup C) paper and warm rules; the page background site-wide. */
+  --sp-paper: #faf8f4;
+  --sp-ink2: #4a5058;         /* 7.1:1 on paper */
+  --sp-rule: #dcd8cf;
+  --sp-rule2: #ebe7df;
+  --sp-display: "Space Grotesk", system-ui, sans-serif;
+  --sp-body: "IBM Plex Sans", system-ui, sans-serif;
+  --sp-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --sp-radius: 10px;
+  --sp-radius-sm: 6px;
+  --sp-shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.1);
+  --sp-col: 1176px;           /* max content width (mockup C .wrap: 1240 - 2x32) */
+  --sp-gutter: 32px;          /* mockup C side padding; 16px at <=600px, set in shell.css */
+}
+
+/* Topic wayfinding colours (TOPIC_STYLE in topics.py; keep in sync).
+   Put class="sp-t-<group-name>" on any element and use var(--t) inside it. */
+.sp-t-housing-urban-development { --t: #9a4a14; }
+.sp-t-government-politics-public-policy { --t: #5b4a9e; }
+.sp-t-criminal-justice-public-safety { --t: #a3372a; }
+.sp-t-education-learning { --t: #2f5ea8; }
+.sp-t-immigration-community-social-services { --t: #6e5d1a; }
+.sp-t-business-economy-work { --t: #7a5a12; }
+.sp-t-health-medicine-wellbeing { --t: #a8325e; }
+.sp-t-environment-sustainability { --t: #3d7a2a; }
+.sp-t-law-civil-rights { --t: #4b5563; }
+.sp-t-media-technology-communication { --t: #1f6a8a; }
+.sp-t-arts-culture-humanities { --t: #8a3b6f; }

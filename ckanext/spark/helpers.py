@@ -2,11 +2,11 @@
 
 import logging
 import time
-from datetime import datetime
+from urllib.parse import urlparse
 
 from ckan.plugins import toolkit
 
-from ckanext.spark.topics import SPARK_TOPICS
+from ckanext.spark.topics import SPARK_TOPICS, TOPIC_STYLE
 
 log = logging.getLogger(__name__)
 
@@ -82,40 +82,12 @@ def _cached(key, refresh, default):
     return value
 
 
-def _datasets(**params):
-    """Return dataset search results without per-dataset API calls."""
-    search_params = {"rows": 6}
-    search_params.update(params)
-    result = toolkit.get_action("package_search")({}, search_params)
-    return result["results"]
-
-
-def all_datasets():
-    return _cached(
-        "all_datasets",
-        lambda: _datasets(sort="metadata_modified desc"),
-        [],
-    )
-
-
-def featured_datasets():
-    return _cached(
-        "featured_datasets",
-        lambda: _datasets(fq="tags:featured", sort="metadata_modified desc"),
-        [],
-    )
-
-
-def popular_datasets():
-    return _cached(
-        "popular_datasets",
-        lambda: _datasets(sort="views_recent desc"),
-        [],
-    )
-
-
 def _refresh_topic_counts():
-    """Ask Solr how many datasets sit in each group. One query, no dataset bodies."""
+    """Ask Solr how many datasets sit in each group. One query, no dataset bodies.
+
+    The same response carries the total number of datasets, which the homepage
+    shows too, so it is kept rather than paid for with a second query.
+    """
     result = toolkit.get_action("package_search")(
         {},
         {
@@ -131,7 +103,16 @@ def _refresh_topic_counts():
     )
     # Missing on a brand-new site with an empty index.
     items = result.get("search_facets", {}).get("groups", {}).get("items", [])
-    return {item["name"]: item["count"] for item in items}
+    return {
+        "total": result.get("count", 0),
+        "groups": {item["name"]: item["count"] for item in items},
+    }
+
+
+def _topic_summary():
+    return _cached(
+        "topic_counts", _refresh_topic_counts, {"total": 0, "groups": {}}
+    )
 
 
 def topic_counts():
@@ -144,36 +125,134 @@ def topic_counts():
     incident. It removes the query from the hot path so it cannot cause the next
     one, and that is all it claims.
     """
-    return _cached("topic_counts", _refresh_topic_counts, {})
+    return _topic_summary()["groups"]
 
 
-def topics():
-    """Return the canonical topic taxonomy, each with its dataset count.
+def dataset_count():
+    """Total number of datasets the visitor can see, from the topic-count query.
 
-    Always returns all of SPARK_TOPICS in taxonomy order, including topics with
-    no datasets yet -- the point of a fixed taxonomy is that the shape of it is
-    visible before it's full. Counts are cached; see topic_counts().
+    Shares that cached query, so showing it costs no Solr call of its own.
     """
-    counts = topic_counts()
-    return [
-        {"name": name, "title": title, "count": counts.get(name, 0)}
-        for name, title in SPARK_TOPICS
-    ]
+    return _topic_summary()["total"]
 
 
-def format_date(value):
-    """Format CKAN's ISO timestamp for compact display."""
-    if not value:
-        return ""
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    return f"{parsed:%B} {parsed.day}, {parsed.year}"
+# Orgs that only hold pointers to someone else's data. Fallback for datasets
+# created before the seed tool started writing the `kind` extra.
+EXTERNAL_ORGS = {"analyze-boston-external", "external-sources"}
+
+
+def _extra(pkg, key):
+    for e in pkg.get("extras") or []:
+        if e.get("key") == key:
+            return e.get("value")
+    return None
+
+
+def _short(label):
+    """'Analyze Boston (data.boston.gov)' -> 'Analyze Boston'; 'US Census Bureau' -> 'Census Bureau'."""
+    label = (label or "").split("(")[0].strip()
+    if label.lower().startswith("us "):
+        label = label[3:]
+    return label
+
+
+def dataset_origin(pkg):
+    """{'external': bool, 'source': str} for a dataset dict. No queries.
+
+    `kind` (hosted|pointer, written by the seed tool) wins; otherwise the owning
+    organization decides. `source` is a short label for pointers only: the
+    `source` extra, else the org title, else the first resource's host.
+    """
+    org = pkg.get("organization") or {}
+    kind = _extra(pkg, "kind")
+    if kind in ("hosted", "pointer"):
+        external = kind == "pointer"
+    else:
+        external = org.get("name") in EXTERNAL_ORGS
+    if not external:
+        return {"external": False, "source": ""}
+    source = _short(_extra(pkg, "source"))
+    if not source and org.get("name") != "external-sources":
+        source = _short(org.get("title"))
+    if not source:
+        resources = pkg.get("resources") or []
+        url = resources[0].get("url") if resources else ""
+        source = urlparse(url or "").hostname or ""
+        source = source[4:] if source.startswith("www.") else source
+    return {"external": True, "source": source[:24]}
+
+
+def credit(pkg):
+    """Who made a dataset: {'external', 'name', 'via', 'project'}. No queries.
+
+    The one publisher rule every page uses. Hosted: BU Spark!, with the project
+    (the `source` extra) when known. External: the real publisher, never the
+    holding org. Analyze Boston pointers are the City of Boston's data,
+    credited "via Analyze Boston"; others credit `source` as written (not
+    dataset_origin's short label, which cuts "US Census Bureau" to "Census
+    Bureau"), else the org title unless it is a listing bucket, else the host.
+    """
+    org = pkg.get("organization") or {}
+    source = (_extra(pkg, "source") or "").strip()
+    if not dataset_origin(pkg)["external"]:
+        return {"external": False, "name": "BU Spark!", "via": None, "project": source}
+    if "analyze boston" in source.lower() or org.get("name") == "analyze-boston-external":
+        return {"external": True, "name": "City of Boston", "via": "Analyze Boston", "project": ""}
+    name = source.split("(")[0].strip()
+    if not name and org.get("name") not in EXTERNAL_ORGS:
+        name = org.get("title") or ""
+    if not name:
+        resources = pkg.get("resources") or []
+        name = urlparse((resources[0].get("url") if resources else "") or "").hostname or ""
+        name = name[4:] if name.startswith("www.") else name
+    return {"external": True, "name": name or toolkit._("an external publisher"),
+            "via": None, "project": ""}
+
+
+def datastore_preview(pkg):
+    """First DataStore-backed resource of a dataset, with its first 10 rows.
+
+    Dataset page only (never the homepage, see #7). Runs as the current user --
+    no ignore_auth -- so a visitor sees only what datastore_search lets them.
+    Fails closed: any error returns None and the template renders nothing.
+    """
+    try:
+        res = next((r for r in pkg.get("resources") or []
+                    if r.get("datastore_active")), None)
+        if res is None:
+            return None
+        result = toolkit.get_action("datastore_search")(
+            {}, {"resource_id": res["id"], "limit": 10})
+        fields = [f for f in result["fields"] if f["id"] != "_id"]
+        return {
+            "resource": res,
+            "fields": fields,
+            "records": result["records"],
+            "total": result.get("total"),
+        }
+    except Exception:
+        log.warning("DataStore preview failed for %s", pkg.get("name"),
+                    exc_info=True)
+        return None
+
+
+def topic_style(name):
+    """(colour, scope) for a topic group name, or (None, "") if unknown."""
+    return TOPIC_STYLE.get(name, (None, ""))
 
 
 def get_helpers():
-    return {
-        "spark_all_datasets": all_datasets,
-        "spark_featured_datasets": featured_datasets,
-        "spark_popular_datasets": popular_datasets,
-        "spark_topics": topics,
-        "spark_format_date": format_date,
+    from ckanext.spark import helpers_dataset, helpers_home, helpers_search, helpers_topic
+
+    merged = {
+        "spark_topic_style": topic_style,
+        "spark_dataset_count": dataset_count,
+        "spark_dataset_origin": dataset_origin,
+        "spark_credit": credit,
+        "spark_datastore_preview": datastore_preview,
     }
+    for area in (helpers_home, helpers_topic, helpers_dataset, helpers_search):
+        clash = set(merged) & set(area.HELPERS)
+        assert not clash, f"helper name clash: {clash}"
+        merged.update(area.HELPERS)
+    return merged

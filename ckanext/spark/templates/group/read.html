@@ -1,0 +1,140 @@
+{% ckan_extends %}
+
+{#
+Topic page, mockup C: a header in the topic's colour with the Spark/external
+breakdown, then the topic's datasets grouped "Made by Spark projects" / "From
+public publishers", with a side rail of overlapping topics, publishers and all
+topics. The All / Spark / External toggle is a plain link setting
+?extras_kind=hosted|pointer, which CKAN's group view turns into a Solr filter,
+so it works without JS and keeps search, facets and pagination right.
+#}
+
+{% set sp_kind = request.args.get('extras_kind') %}
+{% set sp_whole_page = page.item_count <= (page.items|length) %}
+{# The header describes the whole topic: reuse this page's results when they are
+   the whole, unfiltered topic; otherwise the helper runs one search. #}
+{% set sp_sum = h.spark_topic_summary(group_dict.name, page.items if (not q and not fields and sp_whole_page) else none) %}
+{% set sp_entries = h.spark_topic_entries(page.items, group_dict.name) %}
+
+{% block wrapper_class %} sp-page sp-tp sp-t-{{ group_dict.name }}{% endblock %}
+
+{% block toolbar %}
+  {% set sp_style = h.spark_topic_style(group_dict.name) %}
+  {% set sp_num = h.spark_topic_number(group_dict.name) %}
+  {% set sp_scope = sp_style[1] or (h.markdown_extract(group_dict.description, extract_length=200) if group_dict.description else '') %}
+  <nav class="sp-tp-crumb" aria-label="{{ _('Breadcrumb') }}">
+    <a href="{{ h.url_for(group_type ~ '.index') }}">{{ _('Topics') }}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ group_dict.display_name }}</span>
+  </nav>
+  <header class="sp-tp-head sp-tp sp-t-{{ group_dict.name }}">
+    {% if sp_num %}
+      <p class="sp-tp-label">{{ _('Topic {num} of {total}').format(num='%02d'|format(sp_num[0]), total=sp_num[1]) }}</p>
+    {% endif %}
+    <h1>{{ group_dict.display_name }}</h1>
+    {% if sp_scope %}<p class="sp-tp-scope">{{ sp_scope }}</p>{% endif %}
+    <p class="sp-tp-sum">
+      {%- if sp_sum.total -%}
+        <strong>{{ ungettext('{num} dataset', '{num} datasets', sp_sum.total).format(num=sp_sum.total) }}</strong>:
+        {{ _('{spark} from BU Spark! projects, {ext} from external publishers').format(spark=sp_sum.spark, ext=sp_sum.external) -}}
+        {%- if sp_sum.publishers %} ({% for name, n in sp_sum.publishers %}{{ _('{num} from {publisher}').format(num=n, publisher=name) }}{{ ', ' if not loop.last }}{% endfor %}){% endif %}.
+      {%- else -%}
+        {{ _('No datasets in this topic yet.') }}
+      {%- endif -%}
+    </p>
+  </header>
+{% endblock %}
+
+{% block primary_content_inner %}
+  <div class="sp-tp-layout">
+    <div class="sp-tp-main">
+      <form class="sp-tp-search" role="search" method="get" action="{{ h.url_for(group_type ~ '.read', id=group_dict.name) }}">
+        <label class="visually-hidden" for="sp-tp-q">{{ _('Search within {topic}').format(topic=group_dict.display_name) }}</label>
+        <input id="sp-tp-q" type="search" name="q" value="{{ q }}" placeholder="{{ _('Search within this topic') }}">
+        {% for k, v in fields %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+        {% if sort_by_selected %}<input type="hidden" name="sort" value="{{ sort_by_selected }}">{% endif %}
+        <button type="submit">{{ _('Search') }}</button>
+      </form>
+
+      <nav class="sp-tp-seg" aria-label="{{ _('Show') }}">
+        {% for kind, label, n in [(none, _('All'), sp_sum.total), ('hosted', _('Spark projects'), sp_sum.spark), ('pointer', _('External'), sp_sum.external)] %}
+          {% set on = (sp_kind == kind) if kind else (sp_kind not in ('hosted', 'pointer')) %}
+          <a href="{{ h.spark_topic_filter_url(group_dict.name, kind, group_type) }}"{% if on %} aria-current="page"{% endif %}>{{ label }} {{ n }}</a>
+        {% endfor %}
+      </nav>
+
+      {# Facet filters arriving by URL (tags, formats...) stay visible and removable. #}
+      {# The toggle shows hosted/pointer; any other extras_kind (stale link) stays a removable pill. #}
+      {% set sp_other = fields|reject('in', [('extras_kind', 'hosted'), ('extras_kind', 'pointer')])|list %}
+      {% if q or sp_other %}
+        <p class="sp-tp-status" role="status">
+          {{ ungettext('{num} dataset found', '{num} datasets found', page.item_count or 0).format(num=page.item_count or 0) }}
+          {%- if q %} {{ _('for “{query}”').format(query=q) }}{% endif %}
+          {% for k, v in sp_other %}
+            <a class="sp-tp-pill" href="{{ remove_field(k, v) }}" aria-label="{{ _('Remove filter {value}').format(value=v) }}">{{ v }} <span aria-hidden="true">&times;</span></a>
+          {% endfor %}
+          {% if q %}<a class="sp-tp-pill" href="{{ remove_field('q') }}" aria-label="{{ _('Clear search') }}">{{ _('Clear search') }} <span aria-hidden="true">&times;</span></a>{% endif %}
+        </p>
+      {% endif %}
+
+      {% if query_error %}
+        <p class="sp-tp-empty">{{ _('The search could not be run. Please try another search term.') }}</p>
+      {% elif not page.items %}
+        <p class="sp-tp-empty">{{ _('No datasets match.') }}</p>
+      {% endif %}
+
+      {% set sp_spark, sp_ext = sp_entries %}
+      {% if sp_spark %}
+        <section class="sp-tp-group" aria-labelledby="sp-tp-g-spark">
+          <h2 id="sp-tp-g-spark">{{ _('Made by Spark projects') }}{% if sp_whole_page %} <span class="sp-tp-label">{{ sp_spark|length }}</span>{% endif %}</h2>
+          <p>{{ _('Data produced or cleaned by BU Spark! student teams. Preview and download here.') }}</p>
+          {% for entry in sp_spark %}{% snippet 'group/snippets/sp_topic_entry.html', entry=entry %}{% endfor %}
+        </section>
+      {% endif %}
+      {% if sp_ext %}
+        <section class="sp-tp-group" aria-labelledby="sp-tp-g-ext">
+          <h2 id="sp-tp-g-ext">{{ _('From public publishers') }}{% if sp_whole_page %} <span class="sp-tp-label">{{ sp_ext|length }}</span>{% endif %}</h2>
+          <p>{{ _('Hosted by the publisher. Each entry links straight to the original source page.') }}</p>
+          {% for entry in sp_ext %}{% snippet 'group/snippets/sp_topic_entry.html', entry=entry %}{% endfor %}
+        </section>
+      {% endif %}
+
+      {{ page.pager(q=q) }}
+    </div>
+
+    <aside class="sp-tp-side" aria-label="{{ _('Related') }}">
+      {% if sp_sum.overlap %}
+        <section>
+          <h2>{{ _('Overlapping topics') }}</h2>
+          <ul>
+            {% for name, title, n in sp_sum.overlap %}
+              <li><a class="sp-t-{{ name }}" href="{{ h.url_for(group_type ~ '.read', id=name) }}"><span>{{ title }}</span><em>{{ ungettext('{num} shared', '{num} shared', n).format(num=n) }}</em></a></li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+      {% if sp_sum.total %}
+        <section>
+          <h2>{{ _('Publishers in this topic') }}</h2>
+          <ul>
+            {% if sp_sum.spark %}<li><span class="sp-tp-row"><span>BU Spark!</span><em>{{ sp_sum.spark }}</em></span></li>{% endif %}
+            {% for name, n in sp_sum.publishers %}
+              <li><span class="sp-tp-row"><span>{{ name }}</span><em>{{ n }}</em></span></li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+      <section>
+        <h2>{{ _('All topics') }}</h2>
+        <ul>
+          {% for t in h.spark_topic_directory() if t.name != group_dict.name %}
+            <li><a class="sp-t-{{ t.name }}" href="{{ h.url_for(group_type ~ '.read', id=t.name) }}"><span>{{ t.title }}</span><em>{{ t.count }}</em></a></li>
+          {% endfor %}
+        </ul>
+      </section>
+    </aside>
+  </div>
+{% endblock %}
+
+{# The filters column is replaced by the side rail above. #}
+{% block secondary %}{% endblock %}

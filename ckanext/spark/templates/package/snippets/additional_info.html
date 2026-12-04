@@ -1,89 +1,66 @@
+{#
+"Additional info" without the seed tool's bookkeeping extras (kind, storage,
+license_note, source): the dataset header presents those as made by / license /
+files facts, and dates are there too. Renders nothing when no row is left.
+
+pkg_dict - The package dict.
+#}
+{% set extras = h.spark_visible_extras(pkg_dict) %}
+{% set show_state = h.check_access('package_update', {'id': pkg_dict.id}) %}
+{% if pkg_dict.url or pkg_dict.author or pkg_dict.author_email or pkg_dict.maintainer or pkg_dict.maintainer_email or pkg_dict.version or show_state or extras %}
 <section class="additional-info">
-  <h3 class="additional-info-header">{{ _('Additional Info') }}</h3>
-  <table class="additional-info-table">
+  <h3>{{ _('Additional Info') }}</h3>
+  <table class="table table-striped table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th scope="col">{{ _('Field') }}</th>
+        <th scope="col">{{ _('Value') }}</th>
+      </tr>
+    </thead>
     <tbody>
       {% block package_additional_info %}
         {% if pkg_dict.url %}
           <tr>
             <th scope="row" class="dataset-label">{{ _('Source') }}</th>
-            {% if h.is_url(pkg_dict.url) %}
-              <td class="dataset-details" property="foaf:homepage">
-                <a href="{{ pkg_dict.url }}" rel="foaf:homepage" target="_blank">
-                  {{ pkg_dict.url }}
-                </a>
-              </td>
-            {% else %}
-              <td class="dataset-details" property="foaf:homepage">{{ pkg_dict.url }}</td>
-            {% endif %}
+            <td class="dataset-details" property="foaf:homepage">
+              {% if h.is_url(pkg_dict.url) %}<a href="{{ pkg_dict.url }}" rel="foaf:homepage">{{ pkg_dict.url }}</a>{% else %}{{ pkg_dict.url }}{% endif %}
+            </td>
           </tr>
         {% endif %}
-
-        {% if pkg_dict.author_email %}
+        {% if pkg_dict.author_email or pkg_dict.author %}
           <tr>
             <th scope="row" class="dataset-label">{{ _("Author") }}</th>
-            <td class="dataset-details" property="dc:creator">{{ h.mail_to(email_address=pkg_dict.author_email, name=pkg_dict.author) }}</td>
-          </tr>
-        {% elif pkg_dict.author %}
-          <tr>
-            <th scope="row" class="dataset-label">{{ _("Author") }}</th>
-            <td class="dataset-details" property="dc:creator">{{ pkg_dict.author }}</td>
+            <td class="dataset-details" property="dc:creator">{% if pkg_dict.author_email %}{{ h.mail_to(email_address=pkg_dict.author_email, name=pkg_dict.author) }}{% else %}{{ pkg_dict.author }}{% endif %}</td>
           </tr>
         {% endif %}
-
-        {% if pkg_dict.maintainer_email %}
+        {% if pkg_dict.maintainer_email or pkg_dict.maintainer %}
           <tr>
             <th scope="row" class="dataset-label">{{ _('Maintainer') }}</th>
-            <td class="dataset-details" property="dc:contributor">{{ h.mail_to(email_address=pkg_dict.maintainer_email, name=pkg_dict.maintainer) }}</td>
-          </tr>
-        {% elif pkg_dict.maintainer %}
-          <tr>
-            <th scope="row" class="dataset-label">{{ _('Maintainer') }}</th>
-            <td class="dataset-details" property="dc:contributor">{{ pkg_dict.maintainer }}</td>
+            <td class="dataset-details" property="dc:contributor">{% if pkg_dict.maintainer_email %}{{ h.mail_to(email_address=pkg_dict.maintainer_email, name=pkg_dict.maintainer) }}{% else %}{{ pkg_dict.maintainer }}{% endif %}</td>
           </tr>
         {% endif %}
-
         {% if pkg_dict.version %}
           <tr>
             <th scope="row" class="dataset-label">{{ _("Version") }}</th>
             <td class="dataset-details">{{ pkg_dict.version }}</td>
           </tr>
         {% endif %}
-
-        {% if h.check_access('package_update',{'id':pkg_dict.id}) %}
+        {% if show_state %}
           <tr>
             <th scope="row" class="dataset-label">{{ _("State") }}</th>
             <td class="dataset-details">{{ _(pkg_dict.state) }}</td>
           </tr>
         {% endif %}
-        {% if pkg_dict.metadata_modified %}
-          <tr>
-            <th scope="row" class="dataset-label">{{ _("Last Updated") }}</th>
-            <td class="dataset-details">
-                {% snippet 'snippets/local_friendly_datetime.html', datetime_obj=pkg_dict.metadata_modified %}
-            </td>
-          </tr>
-        {% endif %}
-        {% if pkg_dict.metadata_created %}
-          <tr>
-            <th scope="row" class="dataset-label">{{ _("Created") }}</th>
-
-            <td class="dataset-details">
-                {% snippet 'snippets/local_friendly_datetime.html', datetime_obj=pkg_dict.metadata_created %}
-            </td>
-          </tr>
-        {% endif %}
-
-      {% block extras scoped %}
-        {% for extra in h.sorted_extras(pkg_dict.extras) %}
-          {% set key, value = extra %}
-          <tr rel="dc:relation" resource="_:extra{{ loop.index }}">
-            <th scope="row" class="dataset-label" property="rdfs:label">{{ _(key|e) }}</th>
-            <td class="dataset-details" property="rdf:value">{{ value }}</td>
-          </tr>
-        {% endfor %}
-      {% endblock %}
-
+        {% block extras scoped %}
+          {% for key, value in extras %}
+            <tr rel="dc:relation" resource="_:extra{{ loop.index }}">
+              <th scope="row" class="dataset-label" property="rdfs:label">{{ _(key|e) }}</th>
+              <td class="dataset-details" property="rdf:value">{{ value }}</td>
+            </tr>
+          {% endfor %}
+        {% endblock %}
       {% endblock %}
     </tbody>
   </table>
 </section>
+{% endif %}

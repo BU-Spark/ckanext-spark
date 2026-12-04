@@ -1,0 +1,22 @@
+{#
+Topic-directory breadcrumb: Topics / <home topic, in its colour> / dataset [/ resource].
+Replaces CKAN's Organizations / <org> trail, which credited holding orgs such
+as "Analyze Boston (external)" as if they made the data.
+
+pkg - The package dict.
+res - Optional resource dict (resource page).
+#}
+{% set topic = (h.spark_dataset_topics(pkg) or [none])[0] %}
+{% set dataset = h.dataset_display_name(pkg) %}
+{% if topic %}
+  <li>{% link_for _('Topics'), named_route='group.index' %}</li>
+  <li class="sp-crumb-topic sp-t-{{ topic.name }}">{% link_for topic.title, named_route='group.read', id=topic.name %}</li>
+{% else %}
+  <li>{% link_for _('Datasets'), named_route=pkg.type ~ '.search' %}</li>
+{% endif %}
+{% if res %}
+  <li>{% link_for dataset|truncate(40), named_route=pkg.type ~ '.read', id=pkg.name, title=dataset %}</li>
+  <li class="active"><a href="" aria-current="page" title="{{ h.resource_display_name(res) }}">{{ h.resource_display_name(res)|truncate(40) }}</a></li>
+{% else %}
+  <li class="active"><a href="{{ h.url_for(pkg.type ~ '.read', id=pkg.name) }}" aria-current="page" title="{{ dataset }}">{{ dataset|truncate(60) }}</a></li>
+{% endif %}

@@ -1,0 +1,104 @@
+{% ckan_extends %}
+
+{#
+"All datasets" in mockup C's language: the dense power-user view (C has no
+card grid). Header like C's topic header, results as directory rows, filters
+as C's right-hand side lists. Styles: search.css (.sp-dsearch).
+#}
+{% block toolbar %}
+  <div class="sp-ds-head">
+    <p class="sp-ds-crumb"><a href="{{ h.url_for('home.index') }}">{{ _('Topics') }}</a> / {{ _('All datasets') }}</p>
+    <header class="sp-ds-thead">
+      <p class="sp-ds-label">{{ _('Every topic, every publisher') }}</p>
+      <h1>{{ h.humanize_entity_type('package', dataset_type, 'page title') or _('All datasets') }}</h1>
+      <p class="sp-ds-sum">{{ _('Search the whole catalog, or narrow it by topic, by who made the data, or by format.') }}</p>
+    </header>
+  </div>
+{% endblock %}
+
+{% block wrapper_class %} sp-results sp-dsearch{% endblock %}
+
+{% block primary_content %}
+  {% block page_primary_action %}
+    {% if h.check_access('package_create') %}
+      <div class="page_primary_action sp-primary-action">
+        {% snippet 'snippets/add_dataset.html', dataset_type=dataset_type %}
+      </div>
+    {% endif %}
+  {% endblock %}
+  {% block form %}
+    {% set facets = {
+      'fields': fields_grouped,
+      'search': search_facets,
+      'titles': facet_titles,
+      'translated_fields': translated_fields,
+      'remove_field': remove_field }
+    %}
+    {% set sorting = [
+      (_('Relevance'), 'score desc, metadata_modified desc'),
+      (_('Recently updated'), 'metadata_modified desc'),
+      (_('A–Z'), 'title_string asc'),
+      (_('Z–A'), 'title_string desc')
+      ]
+    %}
+    {#- Spark / External: ordinary GET links on the extras_kind param. -#}
+    {% set kind_now = request.args.get('extras_kind') %}
+    {% set kc = h.spark_kind_counts(dataset_type) if not query_error else none %}
+    {% set kind_filter %}
+      <nav class="sp-seg" aria-label="{{ _('Made by') }}">
+        {% for value, label, key in [(none, _('All'), 'all'), ('hosted', _('Spark projects'), 'spark'), ('pointer', _('External'), 'external')] %}
+          <a href="{{ h.remove_url_param('extras_kind', replace=value) if value else h.remove_url_param('extras_kind') }}"
+             {%- if kind_now == value or (not value and kind_now not in ('hosted', 'pointer')) %} aria-current="true"{% endif %}>
+            {%- if value %}<i class="sp-kind-{{ 'spark' if value == 'hosted' else 'ext' }}" aria-hidden="true"></i>{% endif %}{{ label }}{% if kc %} <span class="sp-seg-n">{{ kc[key] }}</span>{% endif -%}
+          </a>
+        {% endfor %}
+      </nav>
+    {% endset %}
+    {% snippet 'snippets/search_form.html', form_id='dataset-search-form', type=dataset_type, query=q, sorting=sorting, sorting_selected=sort_by_selected, count=page.item_count, placeholder=h.humanize_entity_type('package', dataset_type, 'search placeholder') or _('Search datasets, e.g. police overtime, 311, rent'), facets=facets, show_empty=request.args, error=query_error, fields=fields, kind_filter=kind_filter %}
+  {% endblock %}
+  {% block package_search_results_list %}
+    {% snippet 'snippets/package_list.html', packages=page.items %}
+  {% endblock %}
+  {% block page_pagination %}
+    {{ page.pager(q=q) }}
+  {% endblock %}
+{% endblock %}
+
+{# The API pointer moves to the footer, which links it on every page. #}
+{% block package_search_results_api %}{% endblock %}
+
+{#
+Filters come after the results in the DOM (C puts them in a right-hand
+column), so keyboard order matches what is on screen. Emptying `secondary`
+makes CKAN add .no-nav; search.css lays out the grid itself.
+Below 900px CKAN main.js turns .filters into a modal (.show-filters /
+.hide-filters toggle body.filters-modal); search.css skins it as a sheet.
+#}
+{% block secondary %}{% endblock %}
+{% block primary %}
+  {{ super() }}
+  {% set active = namespace(n=0) %}
+  {% for field, values in (fields_grouped or {}).items() %}{% set active.n = active.n + values|length %}{% endfor %}
+  {# hide_empty leaves nothing but the heading on a zero-result page. #}
+  {% if page.item_count or active.n %}
+  <aside class="secondary">
+    <div class="filters">
+      <div class="sp-filters">
+        <span class="sp-sheet-grab" aria-hidden="true"></span>
+        <div class="sp-filters-head">
+          <h2 class="sp-filters-t">{{ _('Filters') }}</h2>
+          <span class="sp-filters-acts">
+            {% if active.n %}
+              <a class="sp-filters-act" href="{{ h.url_for(dataset_type ~ '.search', q=q or None, sort=request.args.get('sort')) }}">{{ _('Clear all') }} ({{ active.n }})</a>
+            {% endif %}
+            <button type="button" class="hide-filters sp-filters-act sp-sheet-only">{{ _('Done') }}</button>
+          </span>
+        </div>
+        {% for facet in facet_titles %}
+          {% snippet 'snippets/facet_list.html', title=facet_titles[facet], name=facet, search_facets=search_facets, hide_empty=true %}
+        {% endfor %}
+      </div>
+    </div>
+  </aside>
+  {% endif %}
+{% endblock %}

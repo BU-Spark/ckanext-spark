@@ -1,6 +1,105 @@
 {% ckan_extends %}
-{% block subtitle %}{{ _("DATA@SPARK!") }}{% endblock %}
 
+{% block subtitle %}{{ _('Data Catalog') }}{% endblock %}
+
+{#
+Topic directory (design direction C, "Browse"): search headline beside a
+numbered index of the 11 topics, then every topic as a ruled section in its
+wayfinding colour with a Spark/external split and a few named datasets.
+
+All of it comes from ONE cached search, h.spark_home_directory()
+(helpers_home.py; anonymous-only, fails closed, see ckanext-spark#7). Do not
+add a direct package_search call to this template.
+#}
 {% block primary_content %}
-{% snippet 'snippets/layout.html' %}
+  {% set dataset_type = h.default_package_type() %}
+  {% set dir = h.spark_home_directory() %}
+  {% set topics = dir.topics %}
+
+  <div role="main" class="sp-home sp-dir">
+    <div class="container">
+      <div class="sp-dir-top">
+        <section class="sp-dir-hero">
+          <p class="sp-dir-label">
+            {% if not dir.unavailable %}{{ ungettext('{num} dataset', '{num} datasets', dir.total).format(num=dir.total) }}
+            &middot; {% endif %}{{ ungettext('{num} topic', '{num} topics', topics|length).format(num=topics|length) }}
+          </p>
+          <h1>{{ _('Find data by what it’s about.') }}</h1>
+          <p class="sp-dir-lede">{{ _('Start from a topic, not a department. Each topic brings together data from BU Spark! student projects and public datasets published elsewhere, with credit to whoever made them.') }}</p>
+          <form class="sp-dir-search" method="get" action="{{ h.url_for(dataset_type ~ '.search') }}" role="search">
+            <label class="visually-hidden" for="field-main-search">{{ _('Search datasets') }}</label>
+            <input id="field-main-search" type="search" name="q" autocomplete="off"
+                   placeholder="{{ _('Search datasets, e.g. police overtime, 311, rent') }}">
+            <button type="submit">{{ _('Search') }}</button>
+          </form>
+          <div class="sp-dir-legend">
+            <div><span class="sp-kind sp-kind-spark"><i></i>{{ _('Spark project') }}</span> {{ _('data from a BU Spark! project, downloadable here') }}</div>
+            <div><span class="sp-kind sp-kind-ext"><i></i>{{ _('External') }}</span> {{ _('listed here, hosted by its publisher') }}</div>
+          </div>
+        </section>
+
+        <nav class="sp-dir-toc" aria-labelledby="sp-dir-idx">
+          <p class="sp-dir-label" id="sp-dir-idx">{{ _('Index of topics') }}</p>
+          <ol>
+            {% for t in topics %}
+              {# Unavailable: no sections below to jump to, so link the topic pages. #}
+              <li><a class="sp-t-{{ t.name }}" href="{{ h.url_for('group.read', id=t.name) if dir.unavailable else '#t-' ~ t.name }}">
+                <b>{{ '%02d' % t.num }}</b><span>{{ t.title }}</span>
+                {% if not dir.unavailable %}<em>{{ ungettext('{num} dataset', '{num} datasets', t.count).format(num=t.count) }}</em>{% endif %}
+              </a></li>
+            {% endfor %}
+          </ol>
+        </nav>
+      </div>
+
+      {% if dir.unavailable %}
+        <p class="sp-dir-notice">{{ _('Topics could not be loaded right now.') }}
+          <a href="{{ h.url_for(dataset_type ~ '.search') }}">{{ _('Browse all datasets') }} <span aria-hidden="true">&rarr;</span></a></p>
+      {% else %}
+      {% if not dir.total and h.check_access('package_create') %}
+        <p class="sp-dir-notice">{{ _('No datasets published yet.') }}
+          <a href="{{ h.url_for(dataset_type ~ '.new') }}">{{ _('Add the first dataset') }} <span aria-hidden="true">&rarr;</span></a></p>
+      {% endif %}
+      <ol class="sp-dir-list">
+        {% for t in topics %}
+          {% set topic_url = h.url_for('group.read', id=t.name) %}
+          <li class="sp-dir-topic sp-t-{{ t.name }}" id="t-{{ t.name }}">
+            <div>
+              <p class="sp-dir-num">{{ '%02d' % t.num }} / {{ topics|length }}</p>
+              <h2><a href="{{ topic_url }}">{{ t.title }}</a></h2>
+              <p class="sp-dir-scope">{{ t.scope }}</p>
+              {% if t.count %}
+                <div class="sp-dir-split">
+                  <span class="sp-dir-bar" aria-hidden="true"><span class="s" style="width:{{ 100 * t.spark / t.count }}%"></span><span class="e" style="width:{{ 100 * t.external / t.count }}%"></span></span>
+                  {{ _('{s} Spark · {e} external').format(s=t.spark, e=t.external) }}
+                </div>
+              {% endif %}
+            </div>
+            <div>
+              {% if t.preview %}
+                <ul class="sp-dir-dsl">
+                  {% for d in t.preview %}
+                    <li><a class="sp-dir-row" href="{{ h.url_for(dataset_type ~ '.read', id=d.name) }}">
+                      <span class="t">{{ d.title }}</span>
+                      {% if d.external %}
+                        <span class="sp-kind sp-kind-ext"><i></i>{{ _('External') }}</span>
+                        <span class="p">{{ _('Published by {name}').format(name=d.publisher) }}{% if d.via %} &middot; {{ _('via {site}').format(site=d.via) }}{% endif %}</span>
+                      {% else %}
+                        <span class="sp-kind sp-kind-spark"><i></i>{{ _('Spark project') }}</span>
+                        <span class="p">{% if d.publisher %}{{ _('From {source}').format(source=d.publisher) }}{% else %}BU Spark!{% endif %}</span>
+                      {% endif %}
+                    </a></li>
+                  {% endfor %}
+                </ul>
+                <a class="sp-dir-more" href="{{ topic_url }}">{{ ungettext('All {num} dataset in {topic}', 'All {num} datasets in {topic}', t.count).format(num=t.count, topic=t.title) }} <span aria-hidden="true">&rarr;</span></a>
+              {% else %}
+                <p class="sp-dir-empty">{{ _('No datasets in this topic yet.') }}</p>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+    </div>
+  </div>
 {% endblock %}
